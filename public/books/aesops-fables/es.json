@@ -1,0 +1,28 @@
+{
+  "chapters": [
+    {
+      "id": "ch-1",
+      "chapterNumber": 1,
+      "title": "Capítulo 1: Vanidad y Constancia",
+      "content": "El Zorro y el Cuervo\n\nUna mañana serena, un cuervo posado en la rama de un olivo sostenía un trozo de queso en el pico. Un zorro astuto se detuvo debajo y alabó con dulzura su brillante plumaje y su porte real, rogándole que cantara una sola nota. Halagado, el cuervo abrió el pico y dejó caer el queso directo al zorro. Desconfía siempre de quien adula sin motivo.\n\nLa Liebre y la Tortuga\n\nSegura de su rapidez, la liebre se burló de la lenta tortuga, quien la retó a una carrera hasta el río. La liebre salió disparada y se echó a dormir bajo un arbusto, confiada en su ventaja. Paso a paso, sin detenerse jamás, la tortuga cruzó la meta antes de que la liebre despertara."
+    },
+    {
+      "id": "ch-2",
+      "chapterNumber": 2,
+      "title": "Capítulo 2: Bondad y Verdad",
+      "content": "El León y el Ratón\n\nUn león atrapó a un pequeño ratón que interrumpió su siesta, pero decidió perdonarle la vida. Días después, el león cayó en una red de cazadores y el ratoncito acudió rápido a roer las cuerdas hasta liberarlo. Ningún acto de bondad, por pequeño que parezca, se pierde jamás.\n\nEl Pastorcillo Mentiroso\n\nPor aburrimiento, un joven pastor gritó dos veces que venía un lobo, haciendo correr en vano a los aldeanos. Cuando un lobo real apareció al anochecer, nadie creyó sus gritos de auxilio. La mentira destruye la confianza."
+    },
+    {
+      "id": "ch-3",
+      "chapterNumber": 3,
+      "title": "Capítulo 3: Previsión e Ingenio",
+      "content": "La Hormiga y la Cigarra\n\nMientras las hormigas guardaban grano durante el cálido verano, la cigarra cantaba sin pensar en el mañana. Al llegar el frío invierno, comprendió demasiado tarde que la previsión protege el futuro.\n\nEl Cuervo y el Cántaro\n\nUn cuervo sediento halló un cántaro con muy poca agua al fondo. En lugar de rendirse, fue dejando caer piedrecillas una a una hasta que el nivel subió lo suficiente para beber."
+    },
+    {
+      "id": "ch-4",
+      "chapterNumber": 4,
+      "title": "Capítulo 4: Paz y Unidad",
+      "content": "El Ratón de Campo y el Ratón de Ciudad\n\nTras probar exquisitos manjares en un palacio entre constantes sobresaltos, el ratón de campo regresó feliz a su hogar sencillo: vale más vivir en paz con poco que entre lujos y temor.\n\nEl Haz de Leña\n\nUn padre pidió a sus hijos que rompieran un haz de varas atadas y ninguno pudo lograrlo; pero al desatarlo, quebraron cada vara con facilidad. La unión hace la fuerza."
+    }
+  ]
+}

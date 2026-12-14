@@ -1,0 +1,28 @@
+{
+  "chapters": [
+    {
+      "id": "ch-1",
+      "chapterNumber": 1,
+      "title": "Chapitre 1 : L'Arrivée à Marseille",
+      "content": "Par un matin lumineux de février 1815, le trois-mâts le Pharaon entra doucement dans le port de Marseille sous les regards attentifs de la foule massée sur le quai. Bien que le navire fût intact, ses voiles portaient le signe du deuil.\n\nÀ la barre se tenait Edmond Dantès, jeune second de dix-neuf ans au regard calme et résolu. Leur capitaine avait succombé à la fièvre en mer, laissant à Edmond la mission de ramener le navire et de remettre un pli scellé à l'île d'Elbe.\n\nL'armateur Morrel accueillit chaleureusement le jeune marin et lui promit le commandement du navire. Mais dans l'ombre, le comptable Danglars observait la scène avec jalousie, tandis que Fernand Mondego nourrissait déjà un sombre ressentiment."
+    },
+    {
+      "id": "ch-2",
+      "chapterNumber": 2,
+      "title": "Chapitre 2 : Le Festin des Fiançailles",
+      "content": "Edmond courut d'abord embrasser son vieux père, puis rejoignit sa fiancée Mercédès au village des Catalans. Le lendemain, amis et marins se réunirent sous les tonnelles de La Réserve pour célébrer leurs fiançailles.\n\nPourtant, quelques heures plus tôt, Danglars avait rédigé une dénonciation anonyme accusant Edmond de transporter des lettres de trahison. Au moment même où la fête battait son plein, des soldats entrèrent dans la cour et arrêtèrent le jeune capitaine au nom du Roi."
+    },
+    {
+      "id": "ch-3",
+      "chapterNumber": 3,
+      "title": "Chapitre 3 : Le Château d'If",
+      "content": "Pour protéger sa propre carrière, le substitut Villefort condamna Edmond au secret dans la forteresse du château d'If, dressée sur un rocher battu par les vagues méditerranéennes.\n\nAprès de longues années de solitude, Edmond entendit un bruit sourd derrière son mur. Il fit ainsi la connaissance de l'abbé Faria, un savant prisonnier qui lui enseigna les langues, les sciences et la vérité sur le complot dont il avait été victime, avant de lui révéler le secret d'un fabuleux trésor caché sur l'île de Monte-Cristo."
+    },
+    {
+      "id": "ch-4",
+      "chapterNumber": 4,
+      "title": "Chapitre 4 : Le Trésor de Monte-Cristo",
+      "content": "À la mort de l'abbé Faria, Edmond prit la place du défunt dans le linceul et fut jeté à la mer par les geôliers. Tranchant la toile avec un couteau, il nagea jusqu'à un navire de contrebandiers qui l'emmena près de l'île déserte de Monte-Cristo.\n\nGuidé par les indications de son maître, Dantès souleva une dalle secrète et découvrit un coffre rempli d'or et de pierres précieuses. Armé d'une fortune immense et d'une patience inébranlable, il s'apprêta à reparaître dans le monde sous le nom de Comte de Monte-Cristo."
+    }
+  ]
+}

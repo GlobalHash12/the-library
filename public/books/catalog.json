@@ -1,0 +1,85 @@
+{
+  "books": [
+    {
+      "id": "sherlock-holmes",
+      "coverUrl": "/books/covers/sherlock-holmes.jpg",
+      "author": "Arthur Conan Doyle",
+      "genre": "thriller",
+      "availableLanguages": ["en", "am", "om"],
+      "titles": {
+        "en": "The Adventures of Sherlock Holmes",
+        "am": "የሸርሎክ ሆልምስ ጀብዱዎች",
+        "om": "Seenaa Qorannoo Sherlock Holmes",
+        "so": "Dhaqdhaqaaqyada Sherlock Holmes",
+        "ar": "مغامرات شيرلوك هولمز",
+        "ha": "Labaran Sherlock Holmes",
+        "sw": "Matukio ya Sherlock Holmes",
+        "fr": "Les Aventures de Sherlock Holmes",
+        "es": "Las Aventuras de Sherlock Holmes"
+      },
+      "synopses": {
+        "en": "Twelve classic detective cases solved through sharp observation, forensic logic, and deduction from 221B Baker Street.",
+        "am": "ከ221B ቤከር ስትሪት በጥልቅ ምልከታ እና በምክንያታዊ አስተሳሰብ የተፈቱ ክላሲክ የወንጀል ምርመራ ታሪኮች።",
+        "om": "Dhimmoota yakkaa gurguddoo karaa hubannoo cimaa fi qorannoo sammuutiin 221B Baker Street irraa furaman.",
+        "fr": "Des enquêtes policières classiques résolues par la déduction et l'observation depuis le 221B Baker Street.",
+        "es": "Casos policiales clásicos resueltos mediante la observación aguda y la deducción lógica desde 221B Baker Street."
+      },
+      "chaptersCount": 4,
+      "totalPages": 10
+    },
+    {
+      "id": "monte-cristo",
+      "coverUrl": "/books/covers/monte-cristo.jpg",
+      "author": "Alexandre Dumas",
+      "genre": "adventure",
+      "availableLanguages": ["en", "fr", "am"],
+      "titles": {
+        "en": "The Count of Monte Cristo",
+        "am": "የሞንቴ ክሪስቶ ቆንስላ",
+        "om": "Koochii Monte Cristo",
+        "so": "Amiirka Monte Cristo",
+        "ar": "الكونت دي مونت كريستو",
+        "ha": "Sarkin Monte Cristo",
+        "sw": "Hesabu ya Monte Cristo",
+        "fr": "Le Comte de Monte-Cristo",
+        "es": "El Conde de Montecristo"
+      },
+      "synopses": {
+        "en": "Falsely imprisoned in the Château d'If, young sailor Edmond Dantès escapes to uncover a hidden fortune and orchestrate an unforgettable reckoning.",
+        "am": "ያለ ጥፋቱ በሻቶ ዲፍ እስር ቤት የታሰረው ወጣቱ መርከበኛ ኤድመንድ ዳንቴስ አስደናቂ ማምለጫ እና የተደበቀ ሀብት ፍለጋ ታሪክ።",
+        "om": "Badii malee mana hidhaa Château d'If keessatti hidhamee ture Edmond Dantès akkaataa itti miliqee qabeenya dhokataa argate.",
+        "fr": "Injustement emprisonné au château d'If, le jeune marin Edmond Dantès s'évade pour découvrir un trésor caché et préparer sa revanche.",
+        "es": "Injustamente encarcelado en el castillo de If, el joven marinero Edmundo Dantés escapa para hallar una fortuna oculta."
+      },
+      "chaptersCount": 4,
+      "totalPages": 10
+    },
+    {
+      "id": "aesops-fables",
+      "coverUrl": "/books/covers/aesops-fables.jpg",
+      "author": "Aesop",
+      "genre": "spiritual_wisdom",
+      "availableLanguages": ["en", "am", "om", "es"],
+      "titles": {
+        "en": "Aesop's Fables",
+        "am": "የኢሶፕ ተረቶች እና ጥበቦች",
+        "om": "Sheekkoo fi Ogummaa Aesop",
+        "so": "Sheekooyinka Xigmadda Aesop",
+        "ar": "حكايات إيسوب",
+        "ha": "Tatsuniyoyin Hikima na Aesop",
+        "sw": "Hadithi za Hekima za Aesop",
+        "fr": "Les Fables d'Ésope",
+        "es": "Fábulas de Esopo"
+      },
+      "synopses": {
+        "en": "Timeless moral tales of clever foxes, patient tortoises, noble lions, and everyday wisdom passed down across millennia.",
+        "am": "በዘመናት ውስጥ የተላለፉ የጥበብ፣ የትዕግስት እና የሥነ-ምግባር ትምህርት የሚሰጡ ዘመን ተሻጋሪ ተረቶች።",
+        "om": "Sheekkoowwan ogummaa, obsaa fi naamusa gaarii barsiisan kan bara dheeraa keessa darban.",
+        "fr": "Des contes moraux intemporels mettant en scène renards rusés, tortues patientes et sagesse universelle.",
+        "es": "Relatos morales atemporales sobre zorros astutos, tortugas pacientes y sabiduría cotidiana transmitida por siglos."
+      },
+      "chaptersCount": 4,
+      "totalPages": 8
+    }
+  ]
+}
