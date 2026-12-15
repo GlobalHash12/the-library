@@ -4,8 +4,12 @@ import { Chapter, Language } from '../types';
 import { getGenreLabel } from '../data/curriculum';
 import { getBookChaptersForLanguage } from '../services/storage';
 import {
+  getChapterUnlockExpiry,
+  getGateChapterNumber,
   isChapterUnlocked,
+  isDeviceOnline,
   markChapterUnlocked,
+  purgeExpiredChapterUnlocks,
   showRewardedChapterAd,
 } from '../services/adService';
 import { safeLocalStorage } from '../utils/safeStorage';
@@ -33,6 +37,7 @@ import {
   Play,
   Bookmark,
   Globe,
+  WifiOff,
 } from 'lucide-react';
 
 type ReaderTheme = 'dark' | 'cream' | 'light';
@@ -73,10 +78,11 @@ export const BookReaderModal: React.FC = () => {
   const [isLoadingBook, setIsLoadingBook] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
 
-  // Track unlocked chapters in state synced with safeLocalStorage
+  // Track unlocked chapters in state synced with safeLocalStorage (1-hour expiry)
   const [unlockTick, setUnlockTick] = useState(0);
   const [isWatchingAd, setIsWatchingAd] = useState(false);
   const [promoFallbackNotice, setPromoFallbackNotice] = useState(false);
+  const [offlineUnlockError, setOfflineUnlockError] = useState(false);
 
   const [zoomPercent, setZoomPercent] = useState<ZoomPercent>(() => {
     const saved = Number(safeLocalStorage.getItem('the_library_reader_zoom') || '100');
@@ -140,15 +146,19 @@ export const BookReaderModal: React.FC = () => {
       setLoadError(null);
       setIsWatchingAd(false);
       setPromoFallbackNotice(false);
+      setOfflineUnlockError(false);
       return;
     }
 
+    purgeExpiredChapterUnlocks();
+    setUnlockTick((v) => v + 1);
     const { book, initialChapterNumber, initialPageIdx, initialLang } = activeReaderLaunch;
     const preferred = resolveBookLanguage(book, initialLang || language);
     initializedBookRef.current = book.id;
     setCurrentChapterIdx(0);
     setCurrentPageIdx(0);
     setIsTocOpen(false);
+    setOfflineUnlockError(false);
     fetchLanguageChapters(book, preferred, false, {
       chapterNumber: initialChapterNumber,
       pageIdx: initialPageIdx,
@@ -208,11 +218,62 @@ export const BookReaderModal: React.FC = () => {
 
   const currentChapter: Chapter | undefined = chapters[currentChapterIdx];
 
-  const isCurrentChapterUnlocked = useMemo(() => {
-    if (!activeBook || !currentChapter) return true;
-    void unlockTick;
-    return isChapterUnlocked(activeBook.id, currentChapter.chapterNumber);
+  const isCurrentChapterUnlocked =
+    activeBook && currentChapter
+      ? (void unlockTick, isChapterUnlocked(activeBook.id, currentChapter.chapterNumber))
+      : true;
+
+  // Re-check 1-hour expiration on chapter navigation, focus/visibility changes, and exact expiry timer
+  useEffect(() => {
+    if (!activeBook || !currentChapter || currentChapter.chapterNumber <= 1) return;
+
+    const expiry = getChapterUnlockExpiry(activeBook.id, currentChapter.chapterNumber);
+    if (expiry === null) return;
+
+    const remainingMs = expiry - Date.now();
+    if (remainingMs <= 0) {
+      setUnlockTick((v) => v + 1);
+      return;
+    }
+
+    const timerId = window.setTimeout(() => {
+      setUnlockTick((v) => v + 1);
+    }, Math.min(remainingMs + 50, 2147483647));
+
+    const intervalId = window.setInterval(() => {
+      setUnlockTick((v) => v + 1);
+    }, 30000);
+
+    return () => {
+      window.clearTimeout(timerId);
+      window.clearInterval(intervalId);
+    };
   }, [activeBook, currentChapter, unlockTick]);
+
+  // Listen for online/focus/visibility changes so expiry & connectivity state stay accurate
+  useEffect(() => {
+    if (!activeBook) return;
+    const handleOnline = () => setOfflineUnlockError(false);
+    const handleOffline = () => setUnlockTick((v) => v + 1);
+    const handleWake = () => {
+      if (document.visibilityState === 'visible') {
+        purgeExpiredChapterUnlocks();
+        setUnlockTick((v) => v + 1);
+      }
+    };
+
+    window.addEventListener('online', handleOnline);
+    window.addEventListener('offline', handleOffline);
+    window.addEventListener('focus', handleWake);
+    document.addEventListener('visibilitychange', handleWake);
+
+    return () => {
+      window.removeEventListener('online', handleOnline);
+      window.removeEventListener('offline', handleOffline);
+      window.removeEventListener('focus', handleWake);
+      document.removeEventListener('visibilitychange', handleWake);
+    };
+  }, [activeBook]);
 
   const currentChapterPages = useMemo(() => {
     if (!currentChapter) return [''];
@@ -265,6 +326,14 @@ export const BookReaderModal: React.FC = () => {
 
   const handleWatchAdToUnlock = async () => {
     if (!activeBook || !currentChapter || isWatchingAd) return;
+
+    if (!isDeviceOnline()) {
+      setOfflineUnlockError(true);
+      setPromoFallbackNotice(false);
+      return;
+    }
+
+    setOfflineUnlockError(false);
     setIsWatchingAd(true);
     setPromoFallbackNotice(false);
     try {
@@ -274,6 +343,8 @@ export const BookReaderModal: React.FC = () => {
       if (outcome.unlocked) {
         markChapterUnlocked(activeBook.id, currentChapter.chapterNumber);
         setUnlockTick((v) => v + 1);
+      } else if (outcome.provider === 'offline') {
+        setOfflineUnlockError(true);
       }
     } finally {
       setIsWatchingAd(false);
@@ -282,6 +353,8 @@ export const BookReaderModal: React.FC = () => {
   };
 
   const handleSelectChapter = (idx: number) => {
+    setOfflineUnlockError(false);
+    setUnlockTick((v) => v + 1);
     if (idx !== currentChapterIdx) {
       setCurrentChapterIdx(idx);
       setCurrentPageIdx(0);
@@ -299,6 +372,8 @@ export const BookReaderModal: React.FC = () => {
   };
 
   const handlePrevPage = () => {
+    setOfflineUnlockError(false);
+    setUnlockTick((v) => v + 1);
     if (safePageIdx > 0) {
       setCurrentPageIdx(safePageIdx - 1);
       return;
@@ -312,6 +387,8 @@ export const BookReaderModal: React.FC = () => {
   };
 
   const handleNextPage = () => {
+    setOfflineUnlockError(false);
+    setUnlockTick((v) => v + 1);
     if (isCurrentChapterUnlocked && safePageIdx < currentChapterPages.length - 1) {
       setCurrentPageIdx(safePageIdx + 1);
       return;
@@ -585,9 +662,19 @@ export const BookReaderModal: React.FC = () => {
                     </span>
                     <span className="line-clamp-2">{ch.title}</span>
                   </div>
-                  {ch.chapterNumber <= 2 ? (
+                  {ch.chapterNumber <= 1 ? (
                     <span className="text-[10px] font-medium text-emerald-400 shrink-0">
-                      {t(language, { en: 'Free', am: 'ነፃ', om: 'Bilisa', fr: 'Gratuit', es: 'Gratis' })}
+                      {t(language, {
+                        en: 'Free',
+                        am: 'ነፃ',
+                        om: 'Bilisa',
+                        so: 'Bilaash',
+                        ar: 'مجاني',
+                        ha: 'Kyauta',
+                        sw: 'Bure',
+                        fr: 'Gratuit',
+                        es: 'Gratis',
+                      })}
                     </span>
                   ) : !unlocked ? (
                     <Lock className="w-3.5 h-3.5 text-amber-400 shrink-0" />
@@ -690,12 +777,16 @@ export const BookReaderModal: React.FC = () => {
                       es: `Capítulo ${currentChapter.chapterNumber}`,
                     })}
                   </span>
-                  {currentChapter.chapterNumber <= 2 && (
+                  {currentChapter.chapterNumber <= 1 && (
                     <span className="text-xs font-medium text-emerald-500">
                       {t(language, {
                         en: 'Free Chapter',
                         am: 'ነፃ ምዕራፍ',
                         om: 'Boqonnaa Bilisaa',
+                        so: 'Cutub Bilaash ah',
+                        ar: 'فصل مجاني',
+                        ha: 'Babi Kyauta',
+                        sw: 'Sura ya Bure',
                         fr: 'Chapitre Gratuit',
                         es: 'Capítulo Gratis',
                       })}
@@ -707,90 +798,151 @@ export const BookReaderModal: React.FC = () => {
                 </h1>
               </div>
 
-              {!isCurrentChapterUnlocked ? (
-                /* Ad-Supported Unlock Gate for Chapters 3+ */
+              {!isCurrentChapterUnlocked ? (() => {
+                const gateChapter = getGateChapterNumber(currentChapter.chapterNumber);
+                const nextOddChapter = gateChapter + 1;
+                return (
+                /* Sequential Alternating Ad-Supported Unlock Gate (Chapters 2+ with 1-Hour Expiry) */
                 <div className="my-8 bg-slate-900 border border-slate-800 rounded-2xl p-6 sm:p-8 text-center text-slate-100 shadow-xl space-y-5 max-w-md mx-auto">
                   <div className="w-12 h-12 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-400 flex items-center justify-center mx-auto">
-                    <Lock className="w-6 h-6" />
+                    {offlineUnlockError ? (
+                      <WifiOff className="w-6 h-6 text-rose-400" />
+                    ) : (
+                      <Lock className="w-6 h-6" />
+                    )}
                   </div>
 
                   <div className="space-y-2">
                     <h3 className="font-display text-lg sm:text-xl font-bold text-white">
                       {t(language, {
-                        en: 'Watch Short Ad to Unlock Chapter',
-                        am: 'ምዕራፉን ለመክፈት አጭር ማስታወቂያ ይመልከቱ',
-                        om: 'Boqonnaa Banuuf Beeksisa Gabaabaa Ilaalaa',
-                        so: 'Daawo Xayeysiis Gaaban si aad u Furto',
-                        ar: 'شاهد إعلاناً قصيراً لفتح الفصل',
-                        ha: 'Kalli Gajeren Talla don Bude Babi',
-                        sw: 'Tazama Tangazo Fupi Kufungua Sura',
-                        fr: 'Regardez une Courte Annonce pour Débloquer',
-                        es: 'Mira un Anuncio Breve para Desbloquear',
+                        en: `Watch 1 short ad to unlock Chapters ${gateChapter} & ${nextOddChapter}`,
+                        am: `ምዕራፍ ${gateChapter} እና ${nextOddChapter}ን ለመክፈት 1 አጭር ማስታወቂያ ይመልከቱ`,
+                        om: `Boqonnaa ${gateChapter} fi ${nextOddChapter} banuuf beeksisa gabaabaa 1 ilaalaa`,
+                        so: `Daawo 1 xayeysiis gaaban si aad u furto Cutubyada ${gateChapter} & ${nextOddChapter}`,
+                        ar: `شاهد إعلاناً قصيراً واحداً لفتح الفصلين ${gateChapter} و ${nextOddChapter}`,
+                        ha: `Kalli gajeren talla 1 don buɗe Babi na ${gateChapter} da na ${nextOddChapter}`,
+                        sw: `Tazama tangazo 1 fupi ili kufungua Sura ya ${gateChapter} na ${nextOddChapter}`,
+                        fr: `Regardez 1 courte annonce pour débloquer les Chapitres ${gateChapter} et ${nextOddChapter}`,
+                        es: `Mira 1 anuncio breve para desbloquear los Capítulos ${gateChapter} y ${nextOddChapter}`,
                       })}
                     </h3>
                     <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
                       {t(language, {
-                        en: 'Chapters 1 & 2 are completely free. Watch one short ad to unlock this chapter permanently on your device—no payment required.',
-                        am: 'ምዕራፍ 1 እና 2 ሙሉ በሙሉ ነፃ ናቸው። ይህንን ምዕራፍ ያለ ክፍያ በቋሚነት ለመክፈት አንድ አጭር ማስታወቂያ ይመልከቱ።',
-                        om: 'Boqonnaan 1 fi 2 guutummaatti bilisa. Boqonnaa kana kaffaltii malee banuuf beeksisa gabaabaa tokko ilaalaa.',
-                        fr: 'Les chapitres 1 et 2 sont gratuits. Regardez une courte annonce pour débloquer ce chapitre gratuitement.',
-                        es: 'Los capítulos 1 y 2 son gratis. Mira un anuncio breve para desbloquear este capítulo sin pagar.',
+                        en: `Chapter 1 is always open. Watching 1 short ad while online unlocks Chapters ${gateChapter} & ${nextOddChapter} for 1 hour—no payment required.`,
+                        am: `ምዕራፍ 1 ሁልጊዜ ክፍት ነው። ኢንተርኔት አብርተው 1 አጭር ማስታወቂያ ሲያዩ ምዕራፍ ${gateChapter} እና ${nextOddChapter} ለ1 ሰዓት ያለ ክፍያ ይከፈታሉ።`,
+                        om: `Boqonnaan 1 yeroo hunda banaa dha. Intarneetii banuun beeksisa gabaabaa 1 yoo ilaaltan Boqonnaan ${gateChapter} fi ${nextOddChapter} sa'aatii 1f ni banamu.`,
+                        so: `Cutubka 1 had iyo jeer waa furan yahay. Daawashada 1 xayeysiis gaaban adigoo internet leh waxay furaysaa Cutubyada ${gateChapter} & ${nextOddChapter} muddo 1 saac ah.`,
+                        ar: `الفصل 1 مفتوح دائماً. مشاهدة إعلان قصير واحد أثناء الاتصال بالإنترنت تفتح الفصلين ${gateChapter} و ${nextOddChapter} لمدة ساعة واحدة مجاناً.`,
+                        ha: `Babi na 1 a buɗe yake koyaushe. Kallon gajeren talla 1 yayin da kake kan layi yana buɗe Babi na ${gateChapter} da na ${nextOddChapter} na tsawon awa 1.`,
+                        sw: `Sura ya 1 iko wazi daima. Kutazama tangazo 1 fupi ukiwa mtandaoni kunafungua Sura ya ${gateChapter} na ${nextOddChapter} kwa saa 1 bila malipo.`,
+                        fr: `Le chapitre 1 est toujours ouvert. Regarder 1 courte annonce en ligne débloque les Chapitres ${gateChapter} et ${nextOddChapter} pendant 1 heure gratuitement.`,
+                        es: `El capítulo 1 siempre está abierto. Ver 1 anuncio breve con conexión desbloquea los Capítulos ${gateChapter} y ${nextOddChapter} durante 1 hora gratis.`,
                       })}
                     </p>
                   </div>
 
+                  {offlineUnlockError && (
+                    <div className="p-3.5 rounded-xl bg-rose-950/60 border border-rose-500/40 text-xs text-rose-200 space-y-3">
+                      <p className="font-medium leading-relaxed">
+                        {t(language, {
+                          en: 'Please turn on your internet connection to unlock this chapter.',
+                          am: 'ቀጣዩን ምዕራፍ ለመክፈት እባክዎ ኢንተርኔት ያብሩ።',
+                          om: 'Boqonnaa kana banuuf maaloo intarneetii keessan banaa.',
+                          so: 'Fadlan shid internetkaaga si aad u furto cutubkan.',
+                          ar: 'يرجى تشغيل اتصال الإنترنت لفتح هذا الفصل.',
+                          ha: 'Da fatan za a kunna intanet don buɗe wannan babi.',
+                          sw: 'Tafadhali washa mtandao wako wa intaneti ili kufungua sura hii.',
+                          fr: 'Veuillez activer votre connexion Internet pour débloquer ce chapitre.',
+                          es: 'Por favor, activa tu conexión a Internet para desbloquear este capítulo.',
+                        })}
+                      </p>
+                      <button
+                        type="button"
+                        onClick={handleWatchAdToUnlock}
+                        disabled={isWatchingAd}
+                        className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg bg-rose-500 hover:bg-rose-400 text-slate-950 font-bold text-xs transition-colors cursor-pointer"
+                      >
+                        <RefreshCw className="w-3.5 h-3.5" />
+                        <span>
+                          {t(language, {
+                            en: 'Retry',
+                            am: 'ዳግም ሞክር',
+                            om: 'Irra Deebi’i',
+                            so: 'Isku day mar kale',
+                            ar: 'إعادة المحاولة',
+                            ha: 'Sake gwadawa',
+                            sw: 'Jaribu tena',
+                            fr: 'Réessayer',
+                            es: 'Reintentar',
+                          })}
+                        </span>
+                      </button>
+                    </div>
+                  )}
+
                   {promoFallbackNotice && (
                     <div className="p-3 rounded-xl bg-slate-950 border border-amber-500/40 text-xs text-amber-300">
                       {t(language, {
-                        en: 'Opening sponsor message — unlocking your chapter in 3 seconds...',
-                        am: 'ምዕራፉ በ3 ሰከንድ ውስጥ ይከፈታል...',
-                        om: 'Sekondii 3 keessatti banamaa jira...',
-                        fr: 'Ouverture du chapitre dans 3 secondes...',
-                        es: 'Desbloqueando el capítulo en 3 segundos...',
+                        en: `Opening sponsor message — unlocking Chapters ${gateChapter} & ${nextOddChapter} in 3 seconds...`,
+                        am: `ምዕራፍ ${gateChapter} እና ${nextOddChapter} በ3 ሰከንድ ውስጥ ይከፈታሉ...`,
+                        om: `Boqonnaan ${gateChapter} fi ${nextOddChapter} sekondii 3 keessatti banamaa jiru...`,
+                        so: `Furitaanka Cutubyada ${gateChapter} & ${nextOddChapter} 3 ilbiriqsi gudahood...`,
+                        ar: `جارٍ فتح الفصلين ${gateChapter} و ${nextOddChapter} خلال 3 ثوانٍ...`,
+                        ha: `Ana buɗe Babi na ${gateChapter} da ${nextOddChapter} cikin daƙiƙa 3...`,
+                        sw: `Inafungua Sura ya ${gateChapter} na ${nextOddChapter} baada ya sekunde 3...`,
+                        fr: `Déblocage des Chapitres ${gateChapter} et ${nextOddChapter} dans 3 secondes...`,
+                        es: `Desbloqueando los Capítulos ${gateChapter} y ${nextOddChapter} en 3 segundos...`,
                       })}
                     </div>
                   )}
 
-                  <button
-                    type="button"
-                    onClick={handleWatchAdToUnlock}
-                    disabled={isWatchingAd}
-                    className="w-full min-h-[44px] bg-amber-500 hover:bg-amber-400 disabled:opacity-60 text-slate-950 font-bold py-3 px-4 rounded-xl text-sm transition-colors cursor-pointer flex items-center justify-center gap-2"
-                  >
-                    {isWatchingAd ? (
-                      <>
-                        <Loader2 className="w-4 h-4 animate-spin" />
-                        <span>
-                          {t(language, {
-                            en: 'Unlocking Chapter...',
-                            am: 'በመክፈት ላይ...',
-                            om: 'Banaa jira...',
-                            fr: 'Déblocage...',
-                            es: 'Desbloqueando...',
-                          })}
-                        </span>
-                      </>
-                    ) : (
-                      <>
-                        <Play className="w-4 h-4" />
-                        <span>
-                          {t(language, {
-                            en: 'Watch Short Ad to Unlock Chapter',
-                            am: 'አጭር ማስታወቂያ በማየት ክፈት',
-                            om: 'Beeksisa Ilaaluun Bani',
-                            so: 'Daawo Xayeysiis si aad u Furto',
-                            ar: 'شاهد إعلاناً لفتح الفصل',
-                            ha: 'Kalli Talla don Bude',
-                            sw: 'Tazama Tangazo Kufungua',
-                            fr: 'Débloquer via une Annonce',
-                            es: 'Ver Anuncio para Desbloquear',
-                          })}
-                        </span>
-                      </>
-                    )}
-                  </button>
+                  {!offlineUnlockError && (
+                    <button
+                      type="button"
+                      onClick={handleWatchAdToUnlock}
+                      disabled={isWatchingAd}
+                      className="w-full min-h-[44px] bg-amber-500 hover:bg-amber-400 disabled:opacity-60 text-slate-950 font-bold py-3 px-4 rounded-xl text-sm transition-colors cursor-pointer flex items-center justify-center gap-2"
+                    >
+                      {isWatchingAd ? (
+                        <>
+                          <Loader2 className="w-4 h-4 animate-spin" />
+                          <span>
+                            {t(language, {
+                              en: 'Unlocking Chapters...',
+                              am: 'ምዕራፎቹን በመክፈት ላይ...',
+                              om: 'Boqonnaawwan banaa jira...',
+                              so: 'Furitaanka cutubyada...',
+                              ar: 'جارٍ فتح الفصول...',
+                              ha: 'Ana buɗe babuka...',
+                              sw: 'Inafungua sura...',
+                              fr: 'Déblocage des chapitres...',
+                              es: 'Desbloqueando capítulos...',
+                            })}
+                          </span>
+                        </>
+                      ) : (
+                        <>
+                          <Play className="w-4 h-4" />
+                          <span>
+                            {t(language, {
+                              en: `Watch 1 Short Ad · Unlock Ch. ${gateChapter} & ${nextOddChapter}`,
+                              am: `1 ማስታወቂያ በማየት ምዕ. ${gateChapter} እና ${nextOddChapter} ክፈት`,
+                              om: `Beeksisa 1 Ilaaluun Boq. ${gateChapter} & ${nextOddChapter} Bani`,
+                              so: `Daawo 1 Xayeysiis · Fur Cutub ${gateChapter} & ${nextOddChapter}`,
+                              ar: `شاهد إعلاناً · افتح الفصلين ${gateChapter} و ${nextOddChapter}`,
+                              ha: `Kalli Talla 1 · Buɗe Babi ${gateChapter} da ${nextOddChapter}`,
+                              sw: `Tazama Tangazo 1 · Fungua Sura ${gateChapter} & ${nextOddChapter}`,
+                              fr: `Voir 1 Annonce · Débloquer Ch. ${gateChapter} & ${nextOddChapter}`,
+                              es: `Ver 1 Anuncio · Desbloquear Cap. ${gateChapter} y ${nextOddChapter}`,
+                            })}
+                          </span>
+                        </>
+                      )}
+                    </button>
+                  )}
                 </div>
-              ) : (
+                );
+              })() : (
                 <div className={`whitespace-pre-wrap space-y-4 ${fontClass} ${themeStyles.prose}`}>
                   {currentPageContent}
                 </div>

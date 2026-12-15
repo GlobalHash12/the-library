@@ -1,6 +1,8 @@
 import { ADSGRAM_BLOCK_ID, MONETAG_ZONE_ID } from '../config/adsConfig';
 import { safeLocalStorage } from '../utils/safeStorage';
 
+export const UNLOCK_TTL_MS = 60 * 60 * 1000; // 1 hour (60 minutes)
+
 interface AdsgramShowResult {
   done: boolean;
   description?: string;
@@ -10,6 +12,11 @@ interface AdsgramShowResult {
 
 interface AdsgramController {
   show: () => Promise<AdsgramShowResult>;
+}
+
+interface StoredUnlockRecord {
+  unlockedAt: number;
+  expiresAt: number;
 }
 
 declare global {
@@ -23,6 +30,11 @@ declare global {
 
 const adsgramControllers = new Map<string, AdsgramController>();
 let monetagLoadPromise: Promise<boolean> | null = null;
+
+export function isDeviceOnline(): boolean {
+  if (typeof navigator === 'undefined') return true;
+  return navigator.onLine !== false;
+}
 
 /**
  * Dynamically inject Monetag SDK script when MONETAG_ZONE_ID is configured.
@@ -96,26 +108,135 @@ export function getChapterUnlockKey(bookId: string, chapterNumber: number): stri
   return `unlocked_${bookId}_${chapterNumber}`;
 }
 
-export function isChapterUnlocked(bookId: string, chapterNumber: number): boolean {
-  if (chapterNumber <= 2) return true;
-  return safeLocalStorage.getItem(getChapterUnlockKey(bookId, chapterNumber)) === '1';
+/**
+ * For chapters 2+, returns the even gate chapter that unlocks (N, N+1).
+ * Chapter 1 is always free (returns 1).
+ */
+export function getGateChapterNumber(chapterNumber: number): number {
+  if (chapterNumber <= 1) return 1;
+  return chapterNumber % 2 === 0 ? chapterNumber : chapterNumber - 1;
 }
 
-export function markChapterUnlocked(bookId: string, chapterNumber: number): void {
-  safeLocalStorage.setItem(getChapterUnlockKey(bookId, chapterNumber), '1');
+function readValidUnlockExpiry(bookId: string, chapterNumber: number): number | null {
+  const key = getChapterUnlockKey(bookId, chapterNumber);
+  const raw = safeLocalStorage.getItem(key);
+  if (!raw) return null;
+
+  try {
+    const parsed = JSON.parse(raw) as Partial<StoredUnlockRecord>;
+    if (
+      parsed &&
+      typeof parsed.expiresAt === 'number' &&
+      Number.isFinite(parsed.expiresAt)
+    ) {
+      if (Date.now() > parsed.expiresAt) {
+        safeLocalStorage.removeItem(key);
+        return null;
+      }
+      return parsed.expiresAt;
+    }
+  } catch {
+    // Legacy or malformed entry — clear it so timed unlock is enforced
+  }
+
+  safeLocalStorage.removeItem(key);
+  return null;
+}
+
+export function getChapterUnlockExpiry(bookId: string, chapterNumber: number): number | null {
+  if (chapterNumber <= 1) return null;
+  const gateChapter = getGateChapterNumber(chapterNumber);
+  const gateExpiry = readValidUnlockExpiry(bookId, gateChapter);
+  if (gateExpiry === null) return null;
+
+  if (chapterNumber === gateChapter) {
+    return gateExpiry;
+  }
+
+  const oddExpiry = readValidUnlockExpiry(bookId, chapterNumber);
+  if (oddExpiry === null) return null;
+  return Math.min(gateExpiry, oddExpiry);
+}
+
+/**
+ * Chapter 1 is ALWAYS free.
+ * Even chapters (2, 4, 6...) require an active non-expired unlock.
+ * Odd chapters (3, 5, 7...) require both their own record and their preceding even chapter (2, 4, 6...) to be unlocked and unexpired.
+ */
+export function isChapterUnlocked(bookId: string, chapterNumber: number): boolean {
+  if (chapterNumber <= 1) return true;
+  return getChapterUnlockExpiry(bookId, chapterNumber) !== null;
+}
+
+/**
+ * Unlock the even gate chapter N and the following odd chapter N+1 for 1 hour (60 minutes).
+ */
+export function markChapterUnlocked(bookId: string, chapterNumber: number): number {
+  const gateChapter = getGateChapterNumber(chapterNumber);
+  if (gateChapter <= 1) return Date.now() + UNLOCK_TTL_MS;
+
+  const now = Date.now();
+  const expiresAt = now + UNLOCK_TTL_MS;
+  const payload = JSON.stringify({ unlockedAt: now, expiresAt } satisfies StoredUnlockRecord);
+
+  safeLocalStorage.setItem(getChapterUnlockKey(bookId, gateChapter), payload);
+  safeLocalStorage.setItem(getChapterUnlockKey(bookId, gateChapter + 1), payload);
+
+  return expiresAt;
+}
+
+/**
+ * Clean up any expired unlock keys on startup.
+ */
+export function purgeExpiredChapterUnlocks(): void {
+  try {
+    if (typeof window === 'undefined' || !window.localStorage) return;
+    const keysToCheck: string[] = [];
+    for (let i = 0; i < window.localStorage.length; i++) {
+      const key = window.localStorage.key(i);
+      if (key && key.startsWith('unlocked_')) {
+        keysToCheck.push(key);
+      }
+    }
+    const now = Date.now();
+    for (const key of keysToCheck) {
+      const raw = safeLocalStorage.getItem(key);
+      if (!raw) continue;
+      try {
+        const parsed = JSON.parse(raw) as Partial<StoredUnlockRecord>;
+        if (
+          !parsed ||
+          typeof parsed.expiresAt !== 'number' ||
+          !Number.isFinite(parsed.expiresAt) ||
+          now > parsed.expiresAt
+        ) {
+          safeLocalStorage.removeItem(key);
+        }
+      } catch {
+        safeLocalStorage.removeItem(key);
+      }
+    }
+  } catch {
+    // ignore restricted WebView storage errors
+  }
 }
 
 export interface RewardedAdOutcome {
   unlocked: boolean;
-  provider: 'adsgram' | 'monetag' | 'promo_fallback';
+  provider: 'adsgram' | 'monetag' | 'promo_fallback' | 'offline';
 }
 
 /**
- * Attempt AdsGram rewarded ad -> fallback to Monetag -> graceful 3-second promo notice.
+ * Require online connectivity first.
+ * Attempt AdsGram rewarded ad -> fallback to Monetag -> graceful 3-second promo notice (only when online).
  */
 export async function showRewardedChapterAd(
   onPromoFallbackStart?: () => void
 ): Promise<RewardedAdOutcome> {
+  if (!isDeviceOnline()) {
+    return { unlocked: false, provider: 'offline' };
+  }
+
   // 1. Try AdsGram
   const adsgram = getAdsgramController();
   if (adsgram) {
@@ -127,6 +248,10 @@ export async function showRewardedChapterAd(
     } catch {
       // Fall through to Monetag
     }
+  }
+
+  if (!isDeviceOnline()) {
+    return { unlocked: false, provider: 'offline' };
   }
 
   // 2. Try Monetag
@@ -144,11 +269,19 @@ export async function showRewardedChapterAd(
     }
   }
 
-  // 3. Graceful 3-second promo notice so the reader is never trapped
+  if (!isDeviceOnline()) {
+    return { unlocked: false, provider: 'offline' };
+  }
+
+  // 3. Graceful 3-second promo notice ONLY when online
   onPromoFallbackStart?.();
   await new Promise<void>((resolve) => {
     window.setTimeout(resolve, 3000);
   });
+
+  if (!isDeviceOnline()) {
+    return { unlocked: false, provider: 'offline' };
+  }
 
   return { unlocked: true, provider: 'promo_fallback' };
 }

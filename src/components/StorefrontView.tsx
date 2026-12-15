@@ -63,15 +63,15 @@ export const StorefrontView: React.FC = () => {
           </h1>
           <p className="text-sm text-slate-300 leading-relaxed">
             {t(language, {
-              en: 'Chapters 1 & 2 are open immediately. Unlock remaining chapters with a quick sponsor view and save books offline on your device.',
-              am: 'ምዕራፍ 1 እና 2 ወዲያውኑ ክፍት ናቸው። ቀጣይ ምዕራፎችን በአጭር ማስታወቂያ ይክፈቱና ያለ ኢንተርኔት ያንብቡ።',
-              om: 'Boqonnaan 1 fi 2 battalumatti banaa dha. Boqonnaawwan hafan beeksisa gabaabaan banaa.',
-              so: 'Cutubyada 1 iyo 2 waa bilaash. Fur cutubyada kale adigoo daawanaya xayeysiis gaaban.',
-              ar: 'الفصلان 1 و 2 متاحان مجاناً فوراً. افتح بقية الفصول بمشاهدة إعلان قصير واقرأ بدون إنترنت.',
-              ha: 'Babi na 1 da na 2 kyauta ne kai tsaye. Bude sauran babuka ta kallon gajeren talla.',
-              sw: 'Sura ya 1 na 2 ziko wazi mara moja. Fungua sura zinazofuata kwa tangazo fupi.',
-              fr: 'Les chapitres 1 et 2 sont gratuits. Débloquez la suite via une courte annonce et lisez hors ligne.',
-              es: 'Los capítulos 1 y 2 son gratis. Desbloquea el resto con un anuncio breve y lee sin conexión.',
+              en: 'Chapter 1 is open. Watch 1 short ad every 2 chapters to unlock the next 2 chapters!',
+              am: 'ምዕራፍ 1 ክፍት ነው። በየ2 ምዕራፎቹ 1 አጭር ማስታወቂያ በማየት ቀጣዮቹን 2 ምዕራፎች ይክፈቱ!',
+              om: 'Boqonnaan 1 banaa dha. Boqonnaawwan itti aanan 2 banuuf boqonnaa 2 keessatti beeksisa gabaabaa 1 ilaalaa!',
+              so: 'Cutubka 1 waa furan yahay. Daawo 1 xayeysiis gaaban 2dii cutubba si aad u furto 2da cutub ee xiga!',
+              ar: 'الفصل 1 مفتوح مجاناً. شاهد إعلاناً قصيراً واحداً كل فصلين لفتح الفصلين التاليين!',
+              ha: 'Babi na 1 a buɗe yake. Kalli gajeren talla 1 duk bayan babi 2 don buɗe babi 2 na gaba!',
+              sw: 'Sura ya 1 iko wazi. Tazama tangazo 1 fupi kila baada ya sura 2 ili kufungua sura 2 zinazofuata!',
+              fr: 'Le chapitre 1 est gratuit. Regardez 1 courte annonce tous les 2 chapitres pour débloquer les 2 chapitres suivants !',
+              es: 'El capítulo 1 está abierto. ¡Mira 1 anuncio breve cada 2 capítulos para desbloquear los 2 siguientes!',
             })}
           </p>
         </div>
