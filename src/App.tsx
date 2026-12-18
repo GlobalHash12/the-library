@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React from 'react';
+import React, { useEffect } from 'react';
 import { AppProvider, useApp } from './context/AppContext';
 import { TelegramHeader } from './components/TelegramHeader';
 import { BottomNav } from './components/BottomNav';
@@ -12,9 +12,17 @@ import { LibraryView } from './components/LibraryView';
 import { SettingsView } from './components/SettingsView';
 import { BookReaderModal } from './components/BookReaderModal';
 import { FloatingAdBanner } from './components/FloatingAdBanner';
+import { triggerMonetagInAppInterstitialOnce } from './services/adService';
 
 const MainLayout: React.FC = () => {
   const { currentTab, activeReaderLaunch } = useApp();
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      triggerMonetagInAppInterstitialOnce();
+    }, 2000);
+    return () => window.clearTimeout(timer);
+  }, []);
 
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col selection:bg-amber-500/30 selection:text-amber-200">

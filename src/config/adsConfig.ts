@@ -1,12 +1,11 @@
 /**
- * Ad monetization identifiers for The Library.
- * Leave empty ("") during local testing to trigger the graceful 3-second promo notice fallback.
+ * Production ad monetization identifiers for The Library.
  */
-export const ADSGRAM_BLOCK_ID = '';
-export const MONETAG_ZONE_ID = '';
+export const ADSGRAM_BLOCK_ID = '66216';
+export const MONETAG_ZONE_ID = '12517014';
 
 /**
- * Fallback channel / community promo shown in the banner when MONETAG_ZONE_ID is empty.
+ * Official Telegram bot promo shown in the bottom floating banner & settings.
  */
-export const COMMUNITY_PROMO_URL = 'https://t.me/TheLibraryChannel';
-export const COMMUNITY_HANDLE = '@TheLibraryChannel';
+export const COMMUNITY_PROMO_URL = 'https://t.me/thelibrary1_bot';
+export const COMMUNITY_HANDLE = '@thelibrary1_bot';

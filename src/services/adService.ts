@@ -30,6 +30,7 @@ declare global {
 
 const adsgramControllers = new Map<string, AdsgramController>();
 let monetagLoadPromise: Promise<boolean> | null = null;
+let inAppInterstitialTriggered = false;
 
 export function isDeviceOnline(): boolean {
   if (typeof navigator === 'undefined') return true;
@@ -37,7 +38,7 @@ export function isDeviceOnline(): boolean {
 }
 
 /**
- * Dynamically inject Monetag SDK script when MONETAG_ZONE_ID is configured.
+ * Wait for or dynamically inject Monetag SDK script when MONETAG_ZONE_ID is configured.
  */
 export function ensureMonetagLoaded(): Promise<boolean> {
   const zoneId = MONETAG_ZONE_ID.trim();
@@ -59,31 +60,84 @@ export function ensureMonetagLoaded(): Promise<boolean> {
       const existing = document.querySelector<HTMLScriptElement>(
         `script[data-zone="${zoneId}"]`
       );
-      if (existing) {
-        resolve(typeof window[fnName] === 'function');
-        return;
+
+      let settled = false;
+      const finish = (ok: boolean) => {
+        if (settled) return;
+        settled = true;
+        resolve(ok);
+      };
+
+      const timeoutId = window.setTimeout(() => {
+        finish(typeof window[fnName] === 'function');
+      }, 5000);
+
+      const targetScript = existing || document.createElement('script');
+      if (!existing) {
+        targetScript.src = 'https://libtl.com/sdk.js';
+        targetScript.async = true;
+        targetScript.setAttribute('data-zone', zoneId);
+        targetScript.setAttribute('data-sdk', fnName);
       }
 
-      const script = document.createElement('script');
-      script.src = 'https://libtl.com/sdk.js';
-      script.async = true;
-      script.setAttribute('data-zone', zoneId);
-      script.setAttribute('data-sdk', fnName);
+      targetScript.addEventListener(
+        'load',
+        () => {
+          window.clearTimeout(timeoutId);
+          finish(typeof window[fnName] === 'function');
+        },
+        { once: true }
+      );
+      targetScript.addEventListener(
+        'error',
+        () => {
+          window.clearTimeout(timeoutId);
+          finish(false);
+        },
+        { once: true }
+      );
 
-      script.onload = () => {
-        resolve(typeof window[fnName] === 'function');
-      };
-      script.onerror = () => {
-        resolve(false);
-      };
-
-      document.head.appendChild(script);
+      if (!existing) {
+        document.head.appendChild(targetScript);
+      }
     } catch {
       resolve(false);
     }
   });
 
   return monetagLoadPromise;
+}
+
+/**
+ * Safely trigger Monetag In-App Interstitial once after startup with gentle frequency capping.
+ */
+export async function triggerMonetagInAppInterstitialOnce(): Promise<void> {
+  if (inAppInterstitialTriggered || !isDeviceOnline() || typeof window === 'undefined') {
+    return;
+  }
+  inAppInterstitialTriggered = true;
+
+  const zoneId = MONETAG_ZONE_ID.trim();
+  if (!zoneId) return;
+
+  try {
+    await ensureMonetagLoaded();
+    const showFn = window[`show_${zoneId}`];
+    if (typeof showFn === 'function') {
+      await (showFn as (options: unknown) => Promise<unknown>)({
+        type: 'inApp',
+        inAppSettings: {
+          frequency: 1,
+          capping: 0.25,
+          interval: 180,
+          timeout: 20,
+          everyPage: false,
+        },
+      });
+    }
+  } catch {
+    // Fail silently if ad network is blocked or unavailable
+  }
 }
 
 function getAdsgramController(): AdsgramController | null {
