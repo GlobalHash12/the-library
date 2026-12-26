@@ -61,19 +61,6 @@ const BOOKMARKS_KEY = 'the_library_bookmarks';
 function detectInitialLanguage(): Language {
   const saved = safeLocalStorage.getItem(LANG_KEY);
   if (isValidLanguage(saved)) return saved;
-
-  try {
-    const tgLang = (window as { Telegram?: { WebApp?: { initDataUnsafe?: { user?: { language_code?: string } } } } })
-      ?.Telegram?.WebApp?.initDataUnsafe?.user?.language_code;
-    if (tgLang) {
-      const short = tgLang.slice(0, 2).toLowerCase();
-      if (isValidLanguage(short)) return short;
-    }
-    const navLang = navigator.language?.slice(0, 2).toLowerCase();
-    if (isValidLanguage(navLang)) return navLang;
-  } catch {
-    // ignore environment access error
-  }
   return 'en';
 }
 

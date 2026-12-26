@@ -18,6 +18,7 @@ import {
   getBookTitle,
   getLanguageDir,
   getLanguageMeta,
+  getPreparedByLabel,
   resolveBookLanguage,
   t,
 } from '../utils/localization';
@@ -483,7 +484,7 @@ export const BookReaderModal: React.FC = () => {
 
   return (
     <div
-      dir={getLanguageDir(bookLang)}
+      dir={getLanguageDir(language)}
       className={`fixed inset-0 z-50 flex flex-col ${themeStyles.wrapper} drm-protected transition-colors duration-200 select-none`}
     >
       {/* Top Reader Bar */}
@@ -501,7 +502,8 @@ export const BookReaderModal: React.FC = () => {
           </button>
           <div className="min-w-0">
             <div className={`text-[11px] font-medium truncate ${themeStyles.chapterNum}`}>
-              {getGenreLabel(activeBook.genre, language)} · {activeBook.author}
+              {getGenreLabel(activeBook.genre, language)} · {activeBook.author} ·{' '}
+              <span className="opacity-80">{getPreparedByLabel(language, activeBook)}</span>
             </div>
             <h2 className={`font-display text-sm font-bold truncate ${themeStyles.headerTitle}`}>
               {bookTitleDisplay}
@@ -513,7 +515,7 @@ export const BookReaderModal: React.FC = () => {
         <div className="flex items-center gap-1.5 shrink-0">
           {activeBook.availableLanguages.length > 1 && (
             <div className={`hidden sm:flex items-center rounded-lg px-2 py-1 border ${themeStyles.controlsBg}`}>
-              <Globe className="w-3.5 h-3.5 mr-1 opacity-70" />
+              <Globe className="w-3.5 h-3.5 me-1 opacity-70" />
               <select
                 value={bookLang}
                 onChange={(e) => handleSwitchBookLanguage(e.target.value as Language)}
@@ -592,15 +594,21 @@ export const BookReaderModal: React.FC = () => {
 
       {/* Table of Contents Drawer */}
       {isTocOpen && (
-        <div className="absolute top-14 left-0 bottom-0 w-72 sm:w-80 bg-slate-900 border-r border-slate-800 shadow-2xl z-40 p-4 overflow-y-auto text-slate-100">
+        <div className="absolute top-14 start-0 bottom-0 w-72 sm:w-80 bg-slate-900 border-e border-slate-800 shadow-2xl z-40 p-4 overflow-y-auto text-slate-100">
           <div className="flex items-center justify-between pb-3 border-b border-slate-800 mb-3">
             <h3 className="font-semibold text-xs text-slate-300">
               {t(language, {
                 en: 'Table of Contents',
+                ar: 'فهرس الفصول',
+                es: 'Tabla de Contenidos',
+                hi: 'विषय-सूची',
+                fr: 'Table des Matières',
+                de: 'Inhaltsverzeichnis',
+                pt: 'Índice',
+                sw: 'Orodha ya Sura',
+                ha: 'Jerin Babuka',
                 am: 'የምዕራፎች ማውጫ',
                 om: 'Baafata Boqonnaawwanii',
-                fr: 'Table des Matières',
-                es: 'Tabla de Contenidos',
               })}
             </h3>
             <button
@@ -617,10 +625,16 @@ export const BookReaderModal: React.FC = () => {
               <div className="text-[11px] text-slate-400">
                 {t(language, {
                   en: 'Edition Language',
+                  ar: 'لغة الإصدار',
+                  es: 'Idioma del Libro',
+                  hi: 'पुस्तक की भाषा',
+                  fr: 'Langue du Livre',
+                  de: 'Buchsprache',
+                  pt: 'Idioma do Livro',
+                  sw: 'Lugha ya Toleo',
+                  ha: 'Harshen Littafi',
                   am: 'የመጽሐፉ ቋንቋ',
                   om: 'Afaan Kitaabaa',
-                  fr: 'Langue du Livre',
-                  es: 'Idioma del Libro',
                 })}
               </div>
               <div className="flex flex-wrap gap-1.5">
@@ -650,7 +664,7 @@ export const BookReaderModal: React.FC = () => {
                   key={ch.id || idx}
                   type="button"
                   onClick={() => handleSelectChapter(idx)}
-                  className={`w-full text-left p-2.5 rounded-xl text-xs transition-colors cursor-pointer flex items-center justify-between gap-2 border ${
+                  className={`w-full text-start p-2.5 rounded-xl text-xs transition-colors cursor-pointer flex items-center justify-between gap-2 border ${
                     idx === currentChapterIdx
                       ? 'bg-amber-500/20 border-amber-500 text-amber-300 font-semibold'
                       : 'bg-slate-800/40 border-slate-800 text-slate-300 hover:bg-slate-800'
@@ -666,14 +680,16 @@ export const BookReaderModal: React.FC = () => {
                     <span className="text-[10px] font-medium text-emerald-400 shrink-0">
                       {t(language, {
                         en: 'Free',
+                        ar: 'مجاني',
+                        es: 'Gratis',
+                        hi: 'मुफ्त',
+                        fr: 'Gratuit',
+                        de: 'Frei',
+                        pt: 'Grátis',
+                        sw: 'Bure',
+                        ha: 'Kyauta',
                         am: 'ነፃ',
                         om: 'Bilisa',
-                        so: 'Bilaash',
-                        ar: 'مجاني',
-                        ha: 'Kyauta',
-                        sw: 'Bure',
-                        fr: 'Gratuit',
-                        es: 'Gratis',
                       })}
                     </span>
                   ) : !unlocked ? (
@@ -694,19 +710,31 @@ export const BookReaderModal: React.FC = () => {
             <h2 className="font-display text-base font-bold text-white">
               {t(language, {
                 en: 'Protected Reader View',
+                ar: 'وضع القراءة المحمي',
+                es: 'Vista de Lectura Protegida',
+                hi: 'सुरक्षित पाठक दृश्य',
+                fr: 'Lecture Protégée',
+                de: 'Geschützte Leseansicht',
+                pt: 'Leitura Protegida',
+                sw: 'Mwonekano wa Kusoma Uliolindwa',
+                ha: 'Yanayin Karatu Mai Kariya',
                 am: 'የተጠበቀ የንባብ ገጽ',
                 om: 'Fuula Dubbisaa Eegamaa',
-                fr: 'Lecture Protégée',
-                es: 'Vista de Lectura Protegida',
               })}
             </h2>
             <p className="text-xs text-slate-300">
               {t(language, {
                 en: 'Return to The Library window to continue reading.',
+                ar: 'عُد إلى نافذة The Library لمواصلة القراءة.',
+                es: 'Vuelve a la ventana de The Library para seguir leyendo.',
+                hi: 'पढ़ना जारी रखने के लिए The Library विंडो पर वापस लौटें।',
+                fr: 'Revenez dans The Library pour poursuivre la lecture.',
+                de: 'Kehre zu The Library zurück, um weiterzulesen.',
+                pt: 'Volte para a janela do The Library para continuar lendo.',
+                sw: 'Rudi kwenye dirisha la The Library ili kuendelea kusoma.',
+                ha: 'Koma tagar The Library don ci gaba da karatu.',
                 am: 'ንባብዎን ለመቀጠል ወደ The Library መስኮት ይመለሱ።',
                 om: 'Dubbisuu itti fufuuf gara The Library deebi’aa.',
-                fr: 'Revenez dans The Library pour poursuivre la lecture.',
-                es: 'Vuelve a la ventana de The Library para seguir leyendo.',
               })}
             </p>
           </div>
@@ -739,10 +767,16 @@ export const BookReaderModal: React.FC = () => {
               <p className="text-sm font-medium">
                 {t(language, {
                   en: 'Loading chapter edition...',
+                  ar: 'جارٍ تحميل الفصل...',
+                  es: 'Cargando edición...',
+                  hi: 'अध्याय लोड हो रहा है...',
+                  fr: 'Chargement du livre...',
+                  de: 'Kapitel wird geladen...',
+                  pt: 'Carregando capítulo...',
+                  sw: 'Inapakia sura...',
+                  ha: 'Ana loda babi...',
                   am: 'መጽሐፉን በመጫን ላይ...',
                   om: 'Kitaaba fe’aa jira...',
-                  fr: 'Chargement du livre...',
-                  es: 'Cargando edición...',
                 })}
               </p>
             </div>
@@ -756,7 +790,19 @@ export const BookReaderModal: React.FC = () => {
               >
                 <RefreshCw className="w-3.5 h-3.5" />
                 <span>
-                  {t(language, { en: 'Retry', am: 'ዳግም ሞክር', om: 'Irra Deebi’i', fr: 'Réessayer', es: 'Reintentar' })}
+                  {t(language, {
+                    en: 'Retry',
+                    ar: 'إعادة المحاولة',
+                    es: 'Reintentar',
+                    hi: 'पुनः प्रयास करें',
+                    fr: 'Réessayer',
+                    de: 'Erneut versuchen',
+                    pt: 'Tentar novamente',
+                    sw: 'Jaribu tena',
+                    ha: 'Sake gwadawa',
+                    am: 'ዳግም ሞክር',
+                    om: 'Irra Deebi’i',
+                  })}
                 </span>
               </button>
             </div>
@@ -767,33 +813,40 @@ export const BookReaderModal: React.FC = () => {
                   <span className={`text-xs font-semibold tracking-wide ${themeStyles.chapterNum}`}>
                     {t(language, {
                       en: `Chapter ${currentChapter.chapterNumber}`,
+                      ar: `الفصل ${currentChapter.chapterNumber}`,
+                      es: `Capítulo ${currentChapter.chapterNumber}`,
+                      hi: `अध्याय ${currentChapter.chapterNumber}`,
+                      fr: `Chapitre ${currentChapter.chapterNumber}`,
+                      de: `Kapitel ${currentChapter.chapterNumber}`,
+                      pt: `Capítulo ${currentChapter.chapterNumber}`,
+                      sw: `Sura ya ${currentChapter.chapterNumber}`,
+                      ha: `Babi na ${currentChapter.chapterNumber}`,
                       am: `ምዕራፍ ${currentChapter.chapterNumber}`,
                       om: `Boqonnaa ${currentChapter.chapterNumber}`,
-                      so: `Cutubka ${currentChapter.chapterNumber}`,
-                      ar: `الفصل ${currentChapter.chapterNumber}`,
-                      ha: `Babi na ${currentChapter.chapterNumber}`,
-                      sw: `Sura ya ${currentChapter.chapterNumber}`,
-                      fr: `Chapitre ${currentChapter.chapterNumber}`,
-                      es: `Capítulo ${currentChapter.chapterNumber}`,
                     })}
                   </span>
                   {currentChapter.chapterNumber <= 1 && (
                     <span className="text-xs font-medium text-emerald-500">
                       {t(language, {
                         en: 'Free Chapter',
+                        ar: 'فصل مجاني',
+                        es: 'Capítulo Gratis',
+                        hi: 'मुफ्त अध्याय',
+                        fr: 'Chapitre Gratuit',
+                        de: 'Gratis-Kapitel',
+                        pt: 'Capítulo Grátis',
+                        sw: 'Sura ya Bure',
+                        ha: 'Babi Kyauta',
                         am: 'ነፃ ምዕራፍ',
                         om: 'Boqonnaa Bilisaa',
-                        so: 'Cutub Bilaash ah',
-                        ar: 'فصل مجاني',
-                        ha: 'Babi Kyauta',
-                        sw: 'Sura ya Bure',
-                        fr: 'Chapitre Gratuit',
-                        es: 'Capítulo Gratis',
                       })}
                     </span>
                   )}
                 </div>
-                <h1 className={`font-display text-xl sm:text-2xl font-bold mt-1 ${themeStyles.headerTitle}`}>
+                <h1
+                  dir={getLanguageDir(bookLang)}
+                  className={`font-display text-xl sm:text-2xl font-bold mt-1 ${themeStyles.headerTitle}`}
+                >
                   {currentChapter.title}
                 </h1>
               </div>
@@ -816,27 +869,31 @@ export const BookReaderModal: React.FC = () => {
                     <h3 className="font-display text-lg sm:text-xl font-bold text-white">
                       {t(language, {
                         en: `Watch 1 short ad to unlock Chapters ${gateChapter} & ${nextOddChapter}`,
+                        ar: `شاهد إعلاناً قصيراً واحداً لفتح الفصلين ${gateChapter} و ${nextOddChapter}`,
+                        es: `Mira 1 anuncio breve para desbloquear los Capítulos ${gateChapter} y ${nextOddChapter}`,
+                        hi: `अध्याय ${gateChapter} और ${nextOddChapter} अनलॉक करने के लिए 1 छोटा विज्ञापन देखें`,
+                        fr: `Regardez 1 courte annonce pour débloquer les Chapitres ${gateChapter} et ${nextOddChapter}`,
+                        de: `Schau 1 kurze Werbung, um Kapitel ${gateChapter} & ${nextOddChapter} freizuschalten`,
+                        pt: `Assista a 1 anúncio curto para liberar os Capítulos ${gateChapter} e ${nextOddChapter}`,
+                        sw: `Tazama tangazo 1 fupi ili kufungua Sura ya ${gateChapter} na ${nextOddChapter}`,
+                        ha: `Kalli gajeren talla 1 don buɗe Babi na ${gateChapter} da na ${nextOddChapter}`,
                         am: `ምዕራፍ ${gateChapter} እና ${nextOddChapter}ን ለመክፈት 1 አጭር ማስታወቂያ ይመልከቱ`,
                         om: `Boqonnaa ${gateChapter} fi ${nextOddChapter} banuuf beeksisa gabaabaa 1 ilaalaa`,
-                        so: `Daawo 1 xayeysiis gaaban si aad u furto Cutubyada ${gateChapter} & ${nextOddChapter}`,
-                        ar: `شاهد إعلاناً قصيراً واحداً لفتح الفصلين ${gateChapter} و ${nextOddChapter}`,
-                        ha: `Kalli gajeren talla 1 don buɗe Babi na ${gateChapter} da na ${nextOddChapter}`,
-                        sw: `Tazama tangazo 1 fupi ili kufungua Sura ya ${gateChapter} na ${nextOddChapter}`,
-                        fr: `Regardez 1 courte annonce pour débloquer les Chapitres ${gateChapter} et ${nextOddChapter}`,
-                        es: `Mira 1 anuncio breve para desbloquear los Capítulos ${gateChapter} y ${nextOddChapter}`,
                       })}
                     </h3>
                     <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
                       {t(language, {
                         en: `Chapter 1 is always open. Watching 1 short ad while online unlocks Chapters ${gateChapter} & ${nextOddChapter} for 1 hour—no payment required.`,
+                        ar: `الفصل 1 مفتوح دائماً. مشاهدة إعلان قصير واحد أثناء الاتصال بالإنترنت تفتح الفصلين ${gateChapter} و ${nextOddChapter} لمدة ساعة واحدة مجاناً.`,
+                        es: `El capítulo 1 siempre está abierto. Ver 1 anuncio breve con conexión desbloquea los Capítulos ${gateChapter} y ${nextOddChapter} durante 1 hora gratis.`,
+                        hi: `अध्याय 1 हमेशा खुला है। ऑनलाइन रहते हुए 1 छोटा विज्ञापन देखने से अध्याय ${gateChapter} और ${nextOddChapter} 1 घंटे के लिए मुफ्त खुल जाते हैं।`,
+                        fr: `Le chapitre 1 est toujours ouvert. Regarder 1 courte annonce en ligne débloque les Chapitres ${gateChapter} et ${nextOddChapter} pendant 1 heure gratuitement.`,
+                        de: `Kapitel 1 ist immer frei. Eine kurze Werbung online schaltet Kapitel ${gateChapter} & ${nextOddChapter} kostenlos für 1 Stunde frei.`,
+                        pt: `O capítulo 1 está sempre aberto. Ver 1 anúncio curto online libera os Capítulos ${gateChapter} e ${nextOddChapter} por 1 hora grátis.`,
+                        sw: `Sura ya 1 iko wazi daima. Kutazama tangazo 1 fupi ukiwa mtandaoni kunafungua Sura ya ${gateChapter} na ${nextOddChapter} kwa saa 1 bila malipo.`,
+                        ha: `Babi na 1 a buɗe yake koyaushe. Kallon gajeren talla 1 yayin da kake kan layi yana buɗe Babi na ${gateChapter} da na ${nextOddChapter} na tsawon awa 1.`,
                         am: `ምዕራፍ 1 ሁልጊዜ ክፍት ነው። ኢንተርኔት አብርተው 1 አጭር ማስታወቂያ ሲያዩ ምዕራፍ ${gateChapter} እና ${nextOddChapter} ለ1 ሰዓት ያለ ክፍያ ይከፈታሉ።`,
                         om: `Boqonnaan 1 yeroo hunda banaa dha. Intarneetii banuun beeksisa gabaabaa 1 yoo ilaaltan Boqonnaan ${gateChapter} fi ${nextOddChapter} sa'aatii 1f ni banamu.`,
-                        so: `Cutubka 1 had iyo jeer waa furan yahay. Daawashada 1 xayeysiis gaaban adigoo internet leh waxay furaysaa Cutubyada ${gateChapter} & ${nextOddChapter} muddo 1 saac ah.`,
-                        ar: `الفصل 1 مفتوح دائماً. مشاهدة إعلان قصير واحد أثناء الاتصال بالإنترنت تفتح الفصلين ${gateChapter} و ${nextOddChapter} لمدة ساعة واحدة مجاناً.`,
-                        ha: `Babi na 1 a buɗe yake koyaushe. Kallon gajeren talla 1 yayin da kake kan layi yana buɗe Babi na ${gateChapter} da na ${nextOddChapter} na tsawon awa 1.`,
-                        sw: `Sura ya 1 iko wazi daima. Kutazama tangazo 1 fupi ukiwa mtandaoni kunafungua Sura ya ${gateChapter} na ${nextOddChapter} kwa saa 1 bila malipo.`,
-                        fr: `Le chapitre 1 est toujours ouvert. Regarder 1 courte annonce en ligne débloque les Chapitres ${gateChapter} et ${nextOddChapter} pendant 1 heure gratuitement.`,
-                        es: `El capítulo 1 siempre está abierto. Ver 1 anuncio breve con conexión desbloquea los Capítulos ${gateChapter} y ${nextOddChapter} durante 1 hora gratis.`,
                       })}
                     </p>
                   </div>
@@ -846,14 +903,16 @@ export const BookReaderModal: React.FC = () => {
                       <p className="font-medium leading-relaxed">
                         {t(language, {
                           en: 'Please turn on your internet connection to unlock this chapter.',
+                          ar: 'يرجى تشغيل اتصال الإنترنت لفتح هذا الفصل.',
+                          es: 'Por favor, activa tu conexión a Internet para desbloquear este capítulo.',
+                          hi: 'इस अध्याय को अनलॉक करने के लिए कृपया अपना इंटरनेट कनेक्शन चालू करें।',
+                          fr: 'Veuillez activer votre connexion Internet pour débloquer ce chapitre.',
+                          de: 'Bitte schalte deine Internetverbindung ein, um dieses Kapitel freizuschalten.',
+                          pt: 'Ative sua conexão com a internet para desbloquear este capítulo.',
+                          sw: 'Tafadhali washa mtandao wako wa intaneti ili kufungua sura hii.',
+                          ha: 'Da fatan za a kunna intanet don buɗe wannan babi.',
                           am: 'ቀጣዩን ምዕራፍ ለመክፈት እባክዎ ኢንተርኔት ያብሩ።',
                           om: 'Boqonnaa kana banuuf maaloo intarneetii keessan banaa.',
-                          so: 'Fadlan shid internetkaaga si aad u furto cutubkan.',
-                          ar: 'يرجى تشغيل اتصال الإنترنت لفتح هذا الفصل.',
-                          ha: 'Da fatan za a kunna intanet don buɗe wannan babi.',
-                          sw: 'Tafadhali washa mtandao wako wa intaneti ili kufungua sura hii.',
-                          fr: 'Veuillez activer votre connexion Internet pour débloquer ce chapitre.',
-                          es: 'Por favor, activa tu conexión a Internet para desbloquear este capítulo.',
                         })}
                       </p>
                       <button
@@ -866,14 +925,16 @@ export const BookReaderModal: React.FC = () => {
                         <span>
                           {t(language, {
                             en: 'Retry',
+                            ar: 'إعادة المحاولة',
+                            es: 'Reintentar',
+                            hi: 'पुनः प्रयास करें',
+                            fr: 'Réessayer',
+                            de: 'Erneut versuchen',
+                            pt: 'Tentar novamente',
+                            sw: 'Jaribu tena',
+                            ha: 'Sake gwadawa',
                             am: 'ዳግም ሞክር',
                             om: 'Irra Deebi’i',
-                            so: 'Isku day mar kale',
-                            ar: 'إعادة المحاولة',
-                            ha: 'Sake gwadawa',
-                            sw: 'Jaribu tena',
-                            fr: 'Réessayer',
-                            es: 'Reintentar',
                           })}
                         </span>
                       </button>
@@ -884,14 +945,16 @@ export const BookReaderModal: React.FC = () => {
                     <div className="p-3 rounded-xl bg-slate-950 border border-amber-500/40 text-xs text-amber-300">
                       {t(language, {
                         en: `Opening sponsor message — unlocking Chapters ${gateChapter} & ${nextOddChapter} in 3 seconds...`,
+                        ar: `جارٍ فتح الفصلين ${gateChapter} و ${nextOddChapter} خلال 3 ثوانٍ...`,
+                        es: `Desbloqueando los Capítulos ${gateChapter} y ${nextOddChapter} en 3 segundos...`,
+                        hi: `अध्याय ${gateChapter} और ${nextOddChapter} 3 सेकंड में अनलॉक हो रहे हैं...`,
+                        fr: `Déblocage des Chapitres ${gateChapter} et ${nextOddChapter} dans 3 secondes...`,
+                        de: `Kapitel ${gateChapter} & ${nextOddChapter} werden in 3 Sekunden freigeschaltet...`,
+                        pt: `Liberando Capítulos ${gateChapter} e ${nextOddChapter} em 3 segundos...`,
+                        sw: `Inafungua Sura ya ${gateChapter} na ${nextOddChapter} baada ya sekunde 3...`,
+                        ha: `Ana buɗe Babi na ${gateChapter} da ${nextOddChapter} cikin daƙiƙa 3...`,
                         am: `ምዕራፍ ${gateChapter} እና ${nextOddChapter} በ3 ሰከንድ ውስጥ ይከፈታሉ...`,
                         om: `Boqonnaan ${gateChapter} fi ${nextOddChapter} sekondii 3 keessatti banamaa jiru...`,
-                        so: `Furitaanka Cutubyada ${gateChapter} & ${nextOddChapter} 3 ilbiriqsi gudahood...`,
-                        ar: `جارٍ فتح الفصلين ${gateChapter} و ${nextOddChapter} خلال 3 ثوانٍ...`,
-                        ha: `Ana buɗe Babi na ${gateChapter} da ${nextOddChapter} cikin daƙiƙa 3...`,
-                        sw: `Inafungua Sura ya ${gateChapter} na ${nextOddChapter} baada ya sekunde 3...`,
-                        fr: `Déblocage des Chapitres ${gateChapter} et ${nextOddChapter} dans 3 secondes...`,
-                        es: `Desbloqueando los Capítulos ${gateChapter} y ${nextOddChapter} en 3 segundos...`,
                       })}
                     </div>
                   )}
@@ -909,14 +972,16 @@ export const BookReaderModal: React.FC = () => {
                           <span>
                             {t(language, {
                               en: 'Unlocking Chapters...',
+                              ar: 'جارٍ فتح الفصول...',
+                              es: 'Desbloqueando capítulos...',
+                              hi: 'अध्याय अनलॉक हो रहे हैं...',
+                              fr: 'Déblocage des chapitres...',
+                              de: 'Kapitel werden freigeschaltet...',
+                              pt: 'Liberando capítulos...',
+                              sw: 'Inafungua sura...',
+                              ha: 'Ana buɗe babuka...',
                               am: 'ምዕራፎቹን በመክፈት ላይ...',
                               om: 'Boqonnaawwan banaa jira...',
-                              so: 'Furitaanka cutubyada...',
-                              ar: 'جارٍ فتح الفصول...',
-                              ha: 'Ana buɗe babuka...',
-                              sw: 'Inafungua sura...',
-                              fr: 'Déblocage des chapitres...',
-                              es: 'Desbloqueando capítulos...',
                             })}
                           </span>
                         </>
@@ -926,14 +991,16 @@ export const BookReaderModal: React.FC = () => {
                           <span>
                             {t(language, {
                               en: `Watch 1 Short Ad · Unlock Ch. ${gateChapter} & ${nextOddChapter}`,
+                              ar: `شاهد إعلاناً · افتح الفصلين ${gateChapter} و ${nextOddChapter}`,
+                              es: `Ver 1 Anuncio · Desbloquear Cap. ${gateChapter} y ${nextOddChapter}`,
+                              hi: `1 छोटा विज्ञापन देखें · अध्याय ${gateChapter} व ${nextOddChapter} खोलें`,
+                              fr: `Voir 1 Annonce · Débloquer Ch. ${gateChapter} & ${nextOddChapter}`,
+                              de: `1 Werbung ansehen · Kap. ${gateChapter} & ${nextOddChapter} öffnen`,
+                              pt: `Ver 1 Anúncio · Liberar Cap. ${gateChapter} e ${nextOddChapter}`,
+                              sw: `Tazama Tangazo 1 · Fungua Sura ${gateChapter} & ${nextOddChapter}`,
+                              ha: `Kalli Talla 1 · Buɗe Babi ${gateChapter} da ${nextOddChapter}`,
                               am: `1 ማስታወቂያ በማየት ምዕ. ${gateChapter} እና ${nextOddChapter} ክፈት`,
                               om: `Beeksisa 1 Ilaaluun Boq. ${gateChapter} & ${nextOddChapter} Bani`,
-                              so: `Daawo 1 Xayeysiis · Fur Cutub ${gateChapter} & ${nextOddChapter}`,
-                              ar: `شاهد إعلاناً · افتح الفصلين ${gateChapter} و ${nextOddChapter}`,
-                              ha: `Kalli Talla 1 · Buɗe Babi ${gateChapter} da ${nextOddChapter}`,
-                              sw: `Tazama Tangazo 1 · Fungua Sura ${gateChapter} & ${nextOddChapter}`,
-                              fr: `Voir 1 Annonce · Débloquer Ch. ${gateChapter} & ${nextOddChapter}`,
-                              es: `Ver 1 Anuncio · Desbloquear Cap. ${gateChapter} y ${nextOddChapter}`,
                             })}
                           </span>
                         </>
@@ -943,7 +1010,10 @@ export const BookReaderModal: React.FC = () => {
                 </div>
                 );
               })() : (
-                <div className={`whitespace-pre-wrap space-y-4 ${fontClass} ${themeStyles.prose}`}>
+                <div
+                  dir={getLanguageDir(bookLang)}
+                  className={`whitespace-pre-wrap space-y-4 ${fontClass} ${themeStyles.prose}`}
+                >
                   {currentPageContent}
                 </div>
               )}
@@ -952,10 +1022,16 @@ export const BookReaderModal: React.FC = () => {
             <div className="text-center py-20 opacity-60 text-sm">
               {t(language, {
                 en: 'No chapters available.',
+                ar: 'لا توجد فصول متاحة.',
+                es: 'No hay capítulos disponibles.',
+                hi: 'कोई अध्याय उपलब्ध नहीं है।',
+                fr: 'Aucun chapitre disponible.',
+                de: 'Keine Kapitel verfügbar.',
+                pt: 'Nenhum capítulo disponível.',
+                sw: 'Hakuna sura zinazopatikana.',
+                ha: 'Babu babuka da ake da su.',
                 am: 'ምንም ምዕራፍ አልተገኘም።',
                 om: 'Boqonnaan hin argamne.',
-                fr: 'Aucun chapitre disponible.',
-                es: 'No hay capítulos disponibles.',
               })}
             </div>
           )}
@@ -975,14 +1051,20 @@ export const BookReaderModal: React.FC = () => {
           onClick={handlePrevPage}
           className={`min-h-[40px] flex items-center gap-1 text-xs font-semibold px-3 py-1.5 rounded-xl border disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer ${themeStyles.footerBtn}`}
         >
-          <ChevronLeft className="w-4 h-4" />
+          <ChevronLeft className={`w-4 h-4 ${language === 'ar' ? 'rotate-180' : ''}`} />
           <span className="hidden sm:inline">
             {t(language, {
               en: 'Prev',
+              ar: 'السابق',
+              es: 'Ant.',
+              hi: 'पिछला',
+              fr: 'Préc.',
+              de: 'Zurück',
+              pt: 'Ant.',
+              sw: 'Nyuma',
+              ha: 'Baya',
               am: 'ቀዳሚ',
               om: 'Duraa',
-              fr: 'Préc.',
-              es: 'Ant.',
             })}
           </span>
         </button>
@@ -1026,13 +1108,19 @@ export const BookReaderModal: React.FC = () => {
           <span className="hidden sm:inline">
             {t(language, {
               en: 'Next',
+              ar: 'التالي',
+              es: 'Sig.',
+              hi: 'अगला',
+              fr: 'Suiv.',
+              de: 'Weiter',
+              pt: 'Próx.',
+              sw: 'Mbele',
+              ha: 'Gaba',
               am: 'ቀጣይ',
               om: 'Itti Aanu',
-              fr: 'Suiv.',
-              es: 'Sig.',
             })}
           </span>
-          <ChevronRight className="w-4 h-4" />
+          <ChevronRight className={`w-4 h-4 ${language === 'ar' ? 'rotate-180' : ''}`} />
         </button>
       </footer>
     </div>

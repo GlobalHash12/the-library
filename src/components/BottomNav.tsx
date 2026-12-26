@@ -22,14 +22,16 @@ export const BottomNav: React.FC = () => {
           <span className="text-[11px] mt-1 tracking-tight">
             {t(language, {
               en: 'Catalog',
+              ar: 'المكتبة',
+              es: 'Catálogo',
+              hi: 'कैटलॉग',
+              fr: 'Catalogue',
+              de: 'Katalog',
+              pt: 'Catálogo',
+              sw: 'Vitabu',
+              ha: 'Littattafai',
               am: 'መጽሐፍት',
               om: 'Kuusaa',
-              so: 'Buugaag',
-              ar: 'المكتبة',
-              ha: 'Littattafai',
-              sw: 'Vitabu',
-              fr: 'Catalogue',
-              es: 'Catálogo',
             })}
           </span>
         </button>
@@ -47,14 +49,16 @@ export const BottomNav: React.FC = () => {
           <span className="text-[11px] mt-1 tracking-tight">
             {t(language, {
               en: 'My Shelf',
+              ar: 'رفّي',
+              es: 'Mi Estante',
+              hi: 'मेरा शेल्फ',
+              fr: 'Ma Liste',
+              de: 'Mein Regal',
+              pt: 'Minha Estante',
+              sw: 'Rafu Yangu',
+              ha: 'Ajiyata',
               am: 'መደርደሪያዬ',
               om: 'Shelf Koo',
-              so: 'Kaydka',
-              ar: 'رفّي',
-              ha: 'Ajiyata',
-              sw: 'Rafu Yangu',
-              fr: 'Ma Liste',
-              es: 'Mi Estante',
             })}
           </span>
         </button>
@@ -72,14 +76,16 @@ export const BottomNav: React.FC = () => {
           <span className="text-[11px] mt-1 tracking-tight">
             {t(language, {
               en: 'Settings',
+              ar: 'الإعدادات',
+              es: 'Ajustes',
+              hi: 'सेटिंग्स',
+              fr: 'Paramètres',
+              de: 'Einstellungen',
+              pt: 'Ajustes',
+              sw: 'Mipangilio',
+              ha: 'Saituna',
               am: 'ቅንብሮች',
               om: 'Qindaa’ina',
-              so: 'Dejinta',
-              ar: 'الإعدادات',
-              ha: 'Saituna',
-              sw: 'Mipangilio',
-              fr: 'Paramètres',
-              es: 'Ajustes',
             })}
           </span>
         </button>

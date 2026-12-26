@@ -52,14 +52,16 @@ export const FloatingAdBanner: React.FC<FloatingAdBannerProps> = ({
           <span className="text-xs text-slate-200 truncate group-hover:text-amber-300 transition-colors">
             {t(language, {
               en: `Join ${COMMUNITY_HANDLE} for new free books`,
+              ar: `انضم إلى ${COMMUNITY_HANDLE} لكتب مجانية جديدة`,
+              es: `Únete a ${COMMUNITY_HANDLE} para nuevos libros gratis`,
+              hi: `नई मुफ्त किताबों के लिए ${COMMUNITY_HANDLE} से जुड़ें`,
+              fr: `Rejoignez ${COMMUNITY_HANDLE} pour de nouveaux livres`,
+              de: `Tritt ${COMMUNITY_HANDLE} für neue Gratis-Bücher bei`,
+              pt: `Entre em ${COMMUNITY_HANDLE} para novos livros grátis`,
+              sw: `Jiunge na ${COMMUNITY_HANDLE} kwa vitabu vipya`,
+              ha: `Shiga ${COMMUNITY_HANDLE} don sababbin littattafai`,
               am: `ለአዳዲስ ነፃ መጽሐፍት ${COMMUNITY_HANDLE} ይቀላቀሉ`,
               om: `Kitaabota haaraaf ${COMMUNITY_HANDLE} hordofaa`,
-              so: `Ku biir ${COMMUNITY_HANDLE} buugaag bilaash ah`,
-              ar: `انضم إلى ${COMMUNITY_HANDLE} لكتب مجانية جديدة`,
-              ha: `Shiga ${COMMUNITY_HANDLE} don sababbin littattafai`,
-              sw: `Jiunge na ${COMMUNITY_HANDLE} kwa vitabu vipya`,
-              fr: `Rejoignez ${COMMUNITY_HANDLE} pour de nouveaux livres`,
-              es: `Únete a ${COMMUNITY_HANDLE} para nuevos libros gratis`,
             })}
           </span>
           <ExternalLink className="w-3 h-3 text-slate-500 shrink-0 hidden sm:block" />

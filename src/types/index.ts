@@ -1,13 +1,15 @@
 export type Language =
   | 'en'
-  | 'am'
-  | 'om'
-  | 'so'
   | 'ar'
-  | 'ha'
-  | 'sw'
+  | 'es'
+  | 'hi'
   | 'fr'
-  | 'es';
+  | 'de'
+  | 'pt'
+  | 'sw'
+  | 'ha'
+  | 'am'
+  | 'om';
 
 export type NovelGenre =
   | 'action'
@@ -34,6 +36,7 @@ export interface Book {
   id: string;
   coverUrl?: string;
   author: string;
+  preparedBy?: string;
   genre: NovelGenre;
   availableLanguages: Language[];
   titles: Partial<Record<Language, string>>;

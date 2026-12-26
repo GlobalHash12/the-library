@@ -6,6 +6,7 @@ import {
   getBookSearchText,
   getBookSynopsis,
   getBookTitle,
+  getPreparedByLabel,
   t,
 } from '../utils/localization';
 import { BookCover } from './BookCover';
@@ -38,40 +39,46 @@ export const StorefrontView: React.FC = () => {
           <p className="text-xs font-medium text-amber-400 tracking-wide">
             {t(language, {
               en: 'Open Digital Library · Free Forever',
+              ar: 'مكتبة رقمية مفتوحة · مجانية دائماً',
+              es: 'Biblioteca Digital Abierta · Gratis',
+              hi: 'खुली डिजिटल लाइब्रेरी · हमेशा मुफ्त',
+              fr: 'Bibliothèque Numérique Gratuite',
+              de: 'Offene Digitale Bibliothek · Kostenlos',
+              pt: 'Biblioteca Digital Aberta · Grátis',
+              sw: 'Maktaba ya Kidijitali · Bure Daima',
+              ha: 'Laburaren Dijital Kyauta',
               am: 'ክፍት ዲጂታል ቤተ-መጽሐፍት · ሁልጊዜ ነፃ',
               om: 'Mana Kitaabaa Diijitaalaa Bilisaa',
-              so: 'Maktabad Dijitaal ah oo Bilaash ah',
-              ar: 'مكتبة رقمية مفتوحة · مجانية دائماً',
-              ha: 'Laburaren Dijital Kyauta',
-              sw: 'Maktaba ya Kidijitali · Bure Daima',
-              fr: 'Bibliothèque Numérique Gratuite',
-              es: 'Biblioteca Digital Abierta · Gratis',
             })}
           </p>
           <h1 className="font-display text-2xl sm:text-3xl font-bold text-slate-50 leading-tight text-balance">
             {t(language, {
               en: 'Read classic stories and novels in your language.',
+              ar: 'اقرأ الروايات والقصص الكلاسيكية بلغتك مجاناً.',
+              es: 'Lee novelas y relatos clásicos en tu idioma gratis.',
+              hi: 'अपनी भाषा में क्लासिक कहानियाँ और उपन्यास मुफ्त पढ़ें।',
+              fr: 'Lisez des romans et récits classiques dans votre langue.',
+              de: 'Lies klassische Geschichten und Romane in deiner Sprache.',
+              pt: 'Leia histórias e romances clássicos no seu idioma grátis.',
+              sw: 'Soma riwaya na hadithi maarufu kwa lugha yako bure.',
+              ha: 'Karanta shahararrun littattafai da labarai cikin harshenka.',
               am: 'ታዋቂ ታሪኮችን እና ልብ-ወለዶችን በቋንቋዎ በነፃ ያንብቡ።',
               om: 'Asoosamoota fi seenaawwan bebbeekamoo afaan keessaniin dubbisaa.',
-              so: 'Ku akhri sheekooyinka caanka ah afkaaga bilaash.',
-              ar: 'اقرأ الروايات والقصص الكلاسيكية بلغتك مجاناً.',
-              ha: 'Karanta shahararrun littattafai da labarai cikin harshenka.',
-              sw: 'Soma riwaya na hadithi maarufu kwa lugha yako bure.',
-              fr: 'Lisez des romans et récits classiques dans votre langue.',
-              es: 'Lee novelas y relatos clásicos en tu idioma gratis.',
             })}
           </h1>
           <p className="text-sm text-slate-300 leading-relaxed">
             {t(language, {
               en: 'Chapter 1 is open. Watch 1 short ad every 2 chapters to unlock the next 2 chapters!',
+              ar: 'الفصل 1 مفتوح مجاناً. شاهد إعلاناً قصيراً واحداً كل فصلين لفتح الفصلين التاليين!',
+              es: 'El capítulo 1 está abierto. ¡Mira 1 anuncio breve cada 2 capítulos para desbloquear los 2 siguientes!',
+              hi: 'अध्याय 1 खुला है। अगले 2 अध्याय अनलॉक करने के लिए हर 2 अध्यायों पर 1 छोटा विज्ञापन देखें!',
+              fr: 'Le chapitre 1 est gratuit. Regardez 1 courte annonce tous les 2 chapitres pour débloquer les 2 chapitres suivants !',
+              de: 'Kapitel 1 ist frei. Schau alle 2 Kapitel 1 kurze Werbung, um die nächsten 2 Kapitel freizuschalten!',
+              pt: 'O capítulo 1 está aberto. Assista a 1 anúncio curto a cada 2 capítulos para liberar os 2 seguintes!',
+              sw: 'Sura ya 1 iko wazi. Tazama tangazo 1 fupi kila baada ya sura 2 ili kufungua sura 2 zinazofuata!',
+              ha: 'Babi na 1 a buɗe yake. Kalli gajeren talla 1 duk bayan babi 2 don buɗe babi 2 na gaba!',
               am: 'ምዕራፍ 1 ክፍት ነው። በየ2 ምዕራፎቹ 1 አጭር ማስታወቂያ በማየት ቀጣዮቹን 2 ምዕራፎች ይክፈቱ!',
               om: 'Boqonnaan 1 banaa dha. Boqonnaawwan itti aanan 2 banuuf boqonnaa 2 keessatti beeksisa gabaabaa 1 ilaalaa!',
-              so: 'Cutubka 1 waa furan yahay. Daawo 1 xayeysiis gaaban 2dii cutubba si aad u furto 2da cutub ee xiga!',
-              ar: 'الفصل 1 مفتوح مجاناً. شاهد إعلاناً قصيراً واحداً كل فصلين لفتح الفصلين التاليين!',
-              ha: 'Babi na 1 a buɗe yake. Kalli gajeren talla 1 duk bayan babi 2 don buɗe babi 2 na gaba!',
-              sw: 'Sura ya 1 iko wazi. Tazama tangazo 1 fupi kila baada ya sura 2 ili kufungua sura 2 zinazofuata!',
-              fr: 'Le chapitre 1 est gratuit. Regardez 1 courte annonce tous les 2 chapitres pour débloquer les 2 chapitres suivants !',
-              es: 'El capítulo 1 está abierto. ¡Mira 1 anuncio breve cada 2 capítulos para desbloquear los 2 siguientes!',
             })}
           </p>
         </div>
@@ -80,30 +87,32 @@ export const StorefrontView: React.FC = () => {
       {/* Search & Genre Filters */}
       <section className="space-y-4">
         <div className="relative">
-          <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+          <Search className="w-4 h-4 text-slate-400 absolute start-3.5 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder={t(language, {
               en: 'Search by title, author, or synopsis...',
+              ar: 'ابحث بالعنوان أو المؤلف...',
+              es: 'Buscar por título o autor...',
+              hi: 'शीर्षक, लेखक या सारांश से खोजें...',
+              fr: 'Rechercher par titre ou auteur...',
+              de: 'Nach Titel oder Autor suchen...',
+              pt: 'Buscar por título ou autor...',
+              sw: 'Tafuta kwa jina au mwandishi...',
+              ha: 'Nemo ta suna ko marubuci...',
               am: 'በርዕስ፣ በደራሲ ወይም በማጠቃለያ ይፈልጉ...',
               om: 'Mata duree ykn barreessaan barbaadi...',
-              so: 'Ka raadi cinwaan ama qoraa...',
-              ar: 'ابحث بالعنوان أو المؤلف...',
-              ha: 'Nemo ta suna ko marubuci...',
-              sw: 'Tafuta kwa jina au mwandishi...',
-              fr: 'Rechercher par titre ou auteur...',
-              es: 'Buscar por título o autor...',
             })}
-            className="w-full bg-slate-900 border border-slate-800 rounded-xl pl-10 pr-9 py-2.5 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-amber-500 transition-colors"
+            className="w-full bg-slate-900 border border-slate-800 rounded-xl ps-10 pe-9 py-2.5 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-amber-500 transition-colors"
           />
           {searchQuery && (
             <button
               type="button"
               onClick={() => setSearchQuery('')}
               aria-label="Clear search"
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-400 hover:text-white px-1.5 py-0.5 cursor-pointer"
+              className="absolute end-3 top-1/2 -translate-y-1/2 text-xs text-slate-400 hover:text-white px-1.5 py-0.5 cursor-pointer"
             >
               ×
             </button>
@@ -122,14 +131,16 @@ export const StorefrontView: React.FC = () => {
           >
             {t(language, {
               en: 'All Books',
+              ar: 'كل الكتب',
+              es: 'Todos',
+              hi: 'सभी किताबें',
+              fr: 'Tous les Livres',
+              de: 'Alle Bücher',
+              pt: 'Todos os Livros',
+              sw: 'Vitabu Vyote',
+              ha: 'Duka Littattafai',
               am: 'ሁሉም መጽሐፍት',
               om: 'Kitaabota Hunda',
-              so: 'Dhammaan',
-              ar: 'كل الكتب',
-              ha: 'Duka Littattafai',
-              sw: 'Vitabu Vyote',
-              fr: 'Tous les Livres',
-              es: 'Todos',
             })}
           </button>
 
@@ -159,28 +170,32 @@ export const StorefrontView: React.FC = () => {
           <span className="font-medium text-slate-300">
             {t(language, {
               en: 'Available Collection',
+              ar: 'المجموعة المتاحة',
+              es: 'Colección Disponible',
+              hi: 'उपलब्ध संग्रह',
+              fr: 'Collection Disponible',
+              de: 'Verfügbare Sammlung',
+              pt: 'Coleção Disponível',
+              sw: 'Mkusanyiko wa Vitabu',
+              ha: 'Tarin Littattafai',
               am: 'የመጽሐፍት ስብስብ',
               om: 'Kuusaa Kitaabotaa',
-              so: 'Ururinta Buugaagta',
-              ar: 'المجموعة المتاحة',
-              ha: 'Tarin Littattafai',
-              sw: 'Mkusanyiko wa Vitabu',
-              fr: 'Collection Disponible',
-              es: 'Colección Disponible',
             })}
           </span>
           <span className="font-mono tabular-nums">
             {filteredBooks.length}{' '}
             {t(language, {
               en: 'titles',
+              ar: 'كتاب',
+              es: 'títulos',
+              hi: 'किताबें',
+              fr: 'titres',
+              de: 'Titel',
+              pt: 'títulos',
+              sw: 'vitabu',
+              ha: 'littattafai',
               am: 'መጽሐፍት',
               om: 'kitaabota',
-              so: 'buug',
-              ar: 'كتاب',
-              ha: 'littattafai',
-              sw: 'vitabu',
-              fr: 'titres',
-              es: 'títulos',
             })}
           </span>
         </div>
@@ -191,10 +206,16 @@ export const StorefrontView: React.FC = () => {
             <span className="text-sm">
               {t(language, {
                 en: 'Loading catalog...',
+                ar: 'جارٍ تحميل الفهرس...',
+                es: 'Cargando catálogo...',
+                hi: 'कैटलॉग लोड हो रहा है...',
+                fr: 'Chargement du catalogue...',
+                de: 'Katalog wird geladen...',
+                pt: 'Carregando catálogo...',
+                sw: 'Inapakia vitabu...',
+                ha: 'Ana loda littattafai...',
                 am: 'ማውጫውን በመጫን ላይ...',
                 om: 'Kuusaa fe’aa jira...',
-                fr: 'Chargement du catalogue...',
-                es: 'Cargando catálogo...',
               })}
             </span>
           </div>
@@ -204,10 +225,16 @@ export const StorefrontView: React.FC = () => {
             <h2 className="font-display text-lg font-semibold text-slate-200">
               {t(language, {
                 en: 'No matching books found',
+                ar: 'لم يتم العثور على كتب مطابقة',
+                es: 'No se encontraron libros',
+                hi: 'कोई मेल खाने वाली किताब नहीं मिली',
+                fr: 'Aucun livre trouvé',
+                de: 'Keine passenden Bücher gefunden',
+                pt: 'Nenhum livro encontrado',
+                sw: 'Hakuna vitabu vilivyopatikana',
+                ha: 'Ba a sami littafin da ya dace ba',
                 am: 'ምንም መጽሐፍ አልተገኘም',
                 om: 'Kitaabni hin argamne',
-                fr: 'Aucun livre trouvé',
-                es: 'No se encontraron libros',
               })}
             </h2>
             {(selectedGenre !== 'all' || searchQuery) && (
@@ -223,10 +250,16 @@ export const StorefrontView: React.FC = () => {
                 <span>
                   {t(language, {
                     en: 'Reset Filters',
+                    ar: 'إعادة تعيين الفلاتر',
+                    es: 'Restablecer',
+                    hi: 'फ़िल्टर रीसेट करें',
+                    fr: 'Réinitialiser',
+                    de: 'Filter zurücksetzen',
+                    pt: 'Limpar Filtros',
+                    sw: 'Weka upya',
+                    ha: 'Sake saitawa',
                     am: 'ማጣሪያውን አፅዳ',
                     om: 'Calaltuu Haqi',
-                    fr: 'Réinitialiser',
-                    es: 'Restablecer',
                   })}
                 </span>
               </button>
@@ -252,14 +285,17 @@ export const StorefrontView: React.FC = () => {
                     <div className="flex gap-4">
                       <BookCover book={book} title={title} className="w-20 h-28 sm:w-24 sm:h-32" />
 
-                      <div className="flex-1 min-w-0 space-y-1.5">
+                      <div className="flex-1 min-w-0 space-y-1">
                         <div className="text-xs text-amber-400 font-medium truncate">
                           {genreLabel}
                         </div>
                         <h3 className="font-display text-base font-bold text-slate-50 leading-snug line-clamp-2">
                           {title}
                         </h3>
-                        <div className="text-xs text-slate-400 truncate">{book.author}</div>
+                        <div className="text-xs text-slate-300 truncate">{book.author}</div>
+                        <div className="text-[11px] text-slate-500 truncate">
+                          {getPreparedByLabel(language, book)}
+                        </div>
 
                         {/* Unboxed metadata with typographic separators */}
                         <div className="flex items-center flex-wrap gap-x-1.5 gap-y-0.5 text-[11px] text-slate-400 font-mono tabular-nums pt-1">
@@ -267,10 +303,16 @@ export const StorefrontView: React.FC = () => {
                             {book.chaptersCount}{' '}
                             {t(language, {
                               en: 'Ch',
+                              ar: 'فصل',
+                              es: 'Cap',
+                              hi: 'अध्याय',
+                              fr: 'Ch',
+                              de: 'Kap',
+                              pt: 'Cap',
+                              sw: 'Sura',
+                              ha: 'Babi',
                               am: 'ምዕ',
                               om: 'Boq',
-                              fr: 'Ch',
-                              es: 'Cap',
                             })}
                           </span>
                           {book.totalPages ? (
@@ -280,10 +322,16 @@ export const StorefrontView: React.FC = () => {
                                 {book.totalPages}{' '}
                                 {t(language, {
                                   en: 'pages',
+                                  ar: 'صفحة',
+                                  es: 'págs',
+                                  hi: 'पृष्ठ',
+                                  fr: 'pages',
+                                  de: 'Seiten',
+                                  pt: 'págs',
+                                  sw: 'kurasa',
+                                  ha: 'shafuka',
                                   am: 'ገጽ',
                                   om: 'fuula',
-                                  fr: 'pages',
-                                  es: 'págs',
                                 })}
                               </span>
                             </>
@@ -305,14 +353,16 @@ export const StorefrontView: React.FC = () => {
                     <span className="text-xs font-medium text-emerald-400">
                       {t(language, {
                         en: 'Free to Read',
+                        ar: 'مجاني',
+                        es: 'Gratis',
+                        hi: 'मुफ्त पढ़ें',
+                        fr: 'Gratuit',
+                        de: 'Kostenlos',
+                        pt: 'Grátis',
+                        sw: 'Bure',
+                        ha: 'Kyauta',
                         am: 'ነፃ ንባብ',
                         om: 'Bilisa',
-                        so: 'Bilaash',
-                        ar: 'مجاني',
-                        ha: 'Kyauta',
-                        sw: 'Bure',
-                        fr: 'Gratuit',
-                        es: 'Gratis',
                       })}
                     </span>
 
@@ -337,21 +387,29 @@ export const StorefrontView: React.FC = () => {
                         {progress
                           ? t(language, {
                               en: `Continue Ch. ${progress.chapterNumber}`,
+                              ar: `متابعة الفصل ${progress.chapterNumber}`,
+                              es: `Seguir Cap. ${progress.chapterNumber}`,
+                              hi: `अध्याय ${progress.chapterNumber} जारी रखें`,
+                              fr: `Continuer Ch. ${progress.chapterNumber}`,
+                              de: `Weiter Kap. ${progress.chapterNumber}`,
+                              pt: `Continuar Cap. ${progress.chapterNumber}`,
+                              sw: `Endelea Sura ${progress.chapterNumber}`,
+                              ha: `Ci gaba Babi ${progress.chapterNumber}`,
                               am: `ቀጥል · ምዕ. ${progress.chapterNumber}`,
                               om: `Itti Fufi · Boq. ${progress.chapterNumber}`,
-                              fr: `Continuer Ch. ${progress.chapterNumber}`,
-                              es: `Seguir Cap. ${progress.chapterNumber}`,
                             })
                           : t(language, {
                               en: 'Read Now',
+                              ar: 'اقرأ الآن',
+                              es: 'Leer Ahora',
+                              hi: 'अभी पढ़ें',
+                              fr: 'Lire Maintenant',
+                              de: 'Jetzt lesen',
+                              pt: 'Ler Agora',
+                              sw: 'Soma Sasa',
+                              ha: 'Karanta Yanzu',
                               am: 'አሁን አንብብ',
                               om: 'Amma Dubbisi',
-                              so: 'Akhri Hadda',
-                              ar: 'اقرأ الآن',
-                              ha: 'Karanta Yanzu',
-                              sw: 'Soma Sasa',
-                              fr: 'Lire Maintenant',
-                              es: 'Leer Ahora',
                             })}
                       </span>
                     </button>

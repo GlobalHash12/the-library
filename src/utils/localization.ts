@@ -9,14 +9,16 @@ export interface LanguageOption {
 
 export const SUPPORTED_LANGUAGES: LanguageOption[] = [
   { code: 'en', nativeName: 'English', shortLabel: 'EN', dir: 'ltr' },
+  { code: 'ar', nativeName: 'العربية', shortLabel: 'AR', dir: 'rtl' },
+  { code: 'es', nativeName: 'Español', shortLabel: 'ES', dir: 'ltr' },
+  { code: 'hi', nativeName: 'हिन्दी', shortLabel: 'HI', dir: 'ltr' },
+  { code: 'fr', nativeName: 'Français', shortLabel: 'FR', dir: 'ltr' },
+  { code: 'de', nativeName: 'Deutsch', shortLabel: 'DE', dir: 'ltr' },
+  { code: 'pt', nativeName: 'Português', shortLabel: 'PT', dir: 'ltr' },
+  { code: 'sw', nativeName: 'Kiswahili', shortLabel: 'SW', dir: 'ltr' },
+  { code: 'ha', nativeName: 'Hausa', shortLabel: 'HA', dir: 'ltr' },
   { code: 'am', nativeName: 'አማርኛ', shortLabel: 'አማ', dir: 'ltr' },
   { code: 'om', nativeName: 'Afaan Oromoo', shortLabel: 'OM', dir: 'ltr' },
-  { code: 'so', nativeName: 'Soomaali', shortLabel: 'SO', dir: 'ltr' },
-  { code: 'ar', nativeName: 'العربية', shortLabel: 'AR', dir: 'rtl' },
-  { code: 'ha', nativeName: 'Hausa', shortLabel: 'HA', dir: 'ltr' },
-  { code: 'sw', nativeName: 'Kiswahili', shortLabel: 'SW', dir: 'ltr' },
-  { code: 'fr', nativeName: 'Français', shortLabel: 'FR', dir: 'ltr' },
-  { code: 'es', nativeName: 'Español', shortLabel: 'ES', dir: 'ltr' },
 ];
 
 export function isValidLanguage(value: unknown): value is Language {
@@ -28,7 +30,7 @@ export function getLanguageMeta(lang: Language): LanguageOption {
 }
 
 export function getLanguageDir(lang: Language): 'ltr' | 'rtl' {
-  return getLanguageMeta(lang).dir;
+  return lang === 'ar' ? 'rtl' : 'ltr';
 }
 
 export type LocalizedDictionary = Partial<Record<Language, string>> & { en: string };
@@ -42,6 +44,28 @@ export function t(lang: Language, strings: LocalizedDictionary): string {
     return val;
   }
   return strings.en;
+}
+
+export function getPreparedBy(book: Pick<Book, 'preparedBy'>): string {
+  const val = book.preparedBy?.trim();
+  return val || 'TYA';
+}
+
+export function getPreparedByLabel(lang: Language, book: Pick<Book, 'preparedBy'>): string {
+  const by = getPreparedBy(book);
+  return t(lang, {
+    en: `Prepared by: ${by}`,
+    ar: `إعداد: ${by}`,
+    es: `Preparado por: ${by}`,
+    hi: `प्रस्तुति: ${by}`,
+    fr: `Préparé par : ${by}`,
+    de: `Bearbeitet von: ${by}`,
+    pt: `Preparado por: ${by}`,
+    sw: `Imeandaliwa na: ${by}`,
+    ha: `Shirya daga: ${by}`,
+    am: `የተዘጋጀው በ: ${by}`,
+    om: `Kan qopheesse: ${by}`,
+  });
 }
 
 export function getBookTitle(book: Book, lang: Language): string {
@@ -80,6 +104,7 @@ export function getBookSearchText(book: Book): string {
     ...Object.values(book.titles || {}),
     ...Object.values(book.synopses || {}),
     book.author,
+    getPreparedBy(book),
     book.genre,
   ]
     .filter(Boolean)
